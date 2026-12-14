@@ -1,0 +1,3136 @@
+<!DOCTYPE html>
+<html lang="mn" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduMate — Сурагч & Багшийн Ухаалаг Туслах</title>
+  <!-- Google Fonts: Inter (Cyrillic support) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 3D Flashcard Flip Animation Styles */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Smooth Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.6);
+    }
+
+    /* Subtle pulse animation for random picker */
+    @keyframes slotPop {
+      0% { transform: scale(0.96); opacity: 0.7; }
+      50% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-slot {
+      animation: slotPop 0.18s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/30">
+        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <span class="font-bold text-base tracking-tight text-slate-900 dark:text-white">EduMate</span>
+        <span class="block text-[11px] text-slate-500 dark:text-slate-400 leading-none">Ухаалаг туслах</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleTheme()" aria-label="Өнгөний горим солих" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+        <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+        <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+      </button>
+      <button onclick="toggleMobileSidebar()" aria-label="Цэс нээх" class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-xs hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0">
+      <div class="p-5 overflow-y-auto">
+        <!-- Brand Logo -->
+        <div class="flex items-center justify-between mb-7">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/25">
+              <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h1 class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white leading-tight">EduMate</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Сурагч & Багшийн Туслах</p>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="space-y-1.5" aria-label="Үндсэн цэс">
+          <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all">
+            <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+            <span>Хянах самбар</span>
+          </button>
+          <button onclick="switchTab('planner')" data-nav="planner" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all">
+            <i data-lucide="calendar-check" class="w-5 h-5 shrink-0"></i>
+            <span>Ухаалаг Төлөвлөгч</span>
+          </button>
+          <button onclick="switchTab('teacher')" data-nav="teacher" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all">
+            <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
+            <span>Багшийн Туслах</span>
+          </button>
+          <button onclick="switchTab('flashcards')" data-nav="flashcards" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-all">
+            <span class="flex items-center gap-3">
+              <i data-lucide="layers" class="w-5 h-5 shrink-0"></i>
+              <span>Англи хэл & Flashcard</span>
+            </span>
+            <span id="sidebar-unknown-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400">0</span>
+          </button>
+          <button onclick="switchTab('videos')" data-nav="videos" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-all">
+            <span class="flex items-center gap-3">
+              <i data-lucide="play-circle" class="w-5 h-5 shrink-0"></i>
+              <span>Дүрмийн Видео</span>
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">6 хичээл</span>
+          </button>
+          <button onclick="switchTab('it-hub')" data-nav="it-hub" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-all">
+            <span class="flex items-center gap-3">
+              <i data-lucide="cpu" class="w-5 h-5 shrink-0"></i>
+              <span>IT Мэдлэг & Мэргэжил</span>
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">Шинэ</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Active User + Quick Demberelsaikhan + Theme + Reset -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div id="sidebar-user-card" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p id="sidebar-user-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">Нэвтрээгүй</p>
+              <p id="sidebar-user-role" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Зочин</p>
+            </div>
+            <button onclick="openLoginModal()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shrink-0 transition">
+              Нэвтрэх
+            </button>
+          </div>
+        </div>
+
+        <button onclick="quickLoginAsDemberelsaikhan()" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50/90 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition">
+          <span class="flex items-center gap-2 truncate">
+            <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+            <span>Дэмбэрэлсайхан эрхээр орох</span>
+          </span>
+          <span class="text-[10px] font-mono opacity-80">edu139</span>
+        </button>
+
+        <button onclick="toggleTheme()" class="hidden lg:flex w-full items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
+          <span class="flex items-center gap-2">
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-amber-400"></i>
+            <i data-lucide="moon" class="w-4 h-4 inline dark:hidden text-indigo-600"></i>
+            <span id="theme-label">Харанхуй горим</span>
+          </span>
+          <span class="text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-300 shadow-2xs">Солих</span>
+        </button>
+
+        <button onclick="openResetModal()" class="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40 transition">
+          <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0"></i>
+          <span>Жишээ өгөгдөл сэргээх</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+      <!-- Active Account Strip -->
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="text-slate-500 dark:text-slate-400">Нэвтэрсэн хэрэглэгч:</span>
+          <strong id="topbar-user-name" class="text-slate-900 dark:text-white font-bold">Нэвтрээгүй</strong>
+          <span id="topbar-user-badge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">Зочин</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="quickLoginAsDemberelsaikhan()" class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition">
+            Дэмбэрэлсайхан
+          </button>
+          <button onclick="openLoginModal()" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-300 text-xs font-semibold transition">
+            Хэрэглэгч солих / Нэвтрэх
+          </button>
+          <button id="topbar-logout-btn" onclick="logoutAccount()" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/60 hover:text-rose-600 text-slate-600 dark:text-slate-300 text-xs font-semibold transition">
+            Гарах
+          </button>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: DASHBOARD (Хянах самбар)                          -->
+      <!-- ========================================================= -->
+      <section id="view-dashboard" class="view-section space-y-6">
+        <!-- Welcome Banner -->
+        <div class="rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 p-6 sm:p-8 text-white shadow-lg shadow-indigo-500/15 relative overflow-hidden">
+          <div class="relative z-10 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-medium mb-3 backdrop-blur-xs">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Суралцах ба заах үйл явцыг хялбаршуулна</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Сайн байна уу! Өнөөдрийн зорилгоо биелүүлэхэд бэлэн үү?</h2>
+            <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+              Даалгаврын хугацаагаа хянаж, ангийн сурагчдыг санамсаргүй сонгон, олон багц Flashcard болон дүрмийн видео хичээлээр англи хэлээ бататгаарай.
+            </p>
+          </div>
+          <div class="hidden md:block absolute -right-8 -bottom-10 opacity-15 pointer-events-none">
+            <i data-lucide="book-open-check" class="w-56 h-56"></i>
+          </div>
+        </div>
+
+        <!-- 4 Overview Stat Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div onclick="switchTab('planner')" class="cursor-pointer group rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 transition shadow-2xs">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Үлдсэн даалгавар</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-105 transition">
+                <i data-lucide="list-todo" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="stat-urgent-tasks" class="text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">хийгдэж буй</span>
+            </div>
+          </div>
+
+          <div onclick="switchTab('teacher')" class="cursor-pointer group rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700 transition shadow-2xs">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ангийн сурагчид</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="stat-students" class="text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">сурагч (Дэмбэрэлсайхан орсон)</span>
+            </div>
+          </div>
+
+          <div onclick="switchTab('flashcards')" class="cursor-pointer group rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 transition shadow-2xs">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Flashcard багц</span>
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center group-hover:scale-105 transition">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="stat-decks" class="text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
+              <span id="stat-total-cards" class="text-xs text-slate-500 dark:text-slate-400">(0 карт)</span>
+            </div>
+          </div>
+
+          <div onclick="switchTab('flashcards')" class="cursor-pointer group rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 hover:border-rose-300 dark:hover:border-rose-800 transition shadow-2xs">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Мэдэхгүй үгс</span>
+              <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center group-hover:scale-105 transition">
+                <i data-lucide="bookmark-x" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="stat-unknown-words" class="text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">дахин цээжлэх</span>
+            </div>
+          </div>
+
+          <div onclick="switchTab('it-hub')" class="cursor-pointer group rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700 transition shadow-2xs sm:col-span-2 xl:col-span-4">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition shrink-0">
+                  <i data-lucide="cpu" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">IT Мэдлэг & Мэргэжил</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">AI • Phishing • 6 Мэргэжил • 6 Видео</span>
+                  </div>
+                  <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">AI ухаалаг ашиглалт, Phishing таних сорил ба IT мэргэжлүүдийн ертөнцтэй танилцах</p>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition inline-flex items-center gap-1">
+                <span>Нээх</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: PLANNER & POMODORO (Дүнгийн хэсэг хасагдсан)      -->
+      <!-- ========================================================= -->
+      <section id="view-planner" class="view-section hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Ухаалаг Төлөвлөгч ба Pomodoro</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Даалгавар, шалгалтын хугацаагаа төлөвлөж, Pomodoro таймераар төвлөрч хичээллээрэй.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Task Form & List (7 cols) -->
+          <div class="lg:col-span-7 space-y-5">
+            <form onsubmit="handleAddTask(event)" class="rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-4">
+              <h3 class="font-bold text-base text-slate-900 dark:text-white">Шинэ даалгавар / шалгалт нэмэх</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="task-subject" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Хичээл</label>
+                  <input type="text" id="task-subject" placeholder="Жнь: Англи хэл" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label for="task-priority" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Ач холбогдол</label>
+                  <select id="task-priority" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+                    <option value="Яаралтай">Яаралтай</option>
+                    <option value="Дунд" selected>Дунд</option>
+                    <option value="Энгийн">Энгийн</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="task-title" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Даалгаврын нэр / сэдэв</label>
+                <input type="text" id="task-title" placeholder="Жнь: Present Perfect болон Conditionals дасгал" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="task-due" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Дуусах хугацаа</label>
+                <input type="datetime-local" id="task-due" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center justify-center gap-2 transition">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Даалгавар нэмэх</span>
+              </button>
+            </form>
+
+            <!-- Filter Tabs & Task List -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-bold text-base text-slate-900 dark:text-white">Даалгаврын жагсаалт</h3>
+                <div class="flex items-center gap-1.5 text-xs font-semibold">
+                  <button onclick="setTaskFilter('all')" data-task-filter="all" class="task-filter-btn px-3 py-1.5 rounded-lg bg-indigo-600 text-white">Бүгд</button>
+                  <button onclick="setTaskFilter('active')" data-task-filter="active" class="task-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Хийгдэж буй</button>
+                  <button onclick="setTaskFilter('completed')" data-task-filter="completed" class="task-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Дууссан</button>
+                </div>
+              </div>
+              <div id="tasks-list-container" class="space-y-2.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Pomodoro Timer (5 cols) -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="timer" class="w-5 h-5 text-indigo-600"></i>
+                  <span>Pomodoro Таймер</span>
+                </h3>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Дууссан үе: <strong id="pomo-session-count">0</strong></span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-bold">
+                <button type="button" onclick="setPomodoroMode('focus')" id="pomo-mode-focus" class="py-2 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-2xs">Төвлөрөх (25м)</button>
+                <button type="button" onclick="setPomodoroMode('break')" id="pomo-mode-break" class="py-2 rounded-lg text-slate-600 dark:text-slate-400">Амрах (5м)</button>
+              </div>
+
+              <div class="text-center py-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                <div id="main-pomo-display" class="text-5xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-white">25:00</div>
+                <p id="main-pomo-status" class="text-xs text-slate-500 dark:text-slate-400 mt-2">Хичээлдээ төвлөрөх цаг</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="togglePomodoro()" id="main-pomo-toggle-btn" class="py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center justify-center gap-2 transition">
+                  <i data-lucide="play" class="w-4 h-4"></i>
+                  <span>Эхлэх</span>
+                </button>
+                <button type="button" onclick="resetPomodoro()" class="py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold flex items-center justify-center gap-2 transition">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                  <span>Шинэчлэх</span>
+                </button>
+              </div>
+
+              <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-100 dark:border-indigo-900/50 text-xs text-slate-600 dark:text-slate-300 space-y-1">
+                <p class="font-bold text-indigo-700 dark:text-indigo-300">Суралцах зөвлөмж:</p>
+                <p>25 минут нэг дүрэм эсвэл 15 шинэ үг цээжлээд, 5 минут завсарлаарай.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: TEACHER'S CLASS HELPER (Санамсаргүй сонгогч & Баг) -->
+      <!-- ========================================================= -->
+      <section id="view-teacher" class="view-section hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Багшийн Туслах</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Ангийн сурагчдыг санамсаргүй сонгох болон тэнцүү багуудад хуваах хэрэгсэл.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Random Student Picker -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="shuffle" class="w-5 h-5 text-indigo-600"></i>
+                <span>Санамсаргүй Сурагч Сонгогч</span>
+              </h3>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+                Үлдсэн: <span id="remaining-students-count">0</span>
+              </span>
+            </div>
+
+            <!-- Spotlight Winner Display -->
+            <div class="rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-indigo-950/50 dark:to-violet-950/40 border border-indigo-100 dark:border-indigo-900/70 p-6 text-center">
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-500 dark:text-indigo-400">Сонгогдсон сурагч</span>
+              <div id="picked-student-display" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white my-2 min-h-[2.5rem] flex items-center justify-center">
+                —
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2.5 mt-4">
+                <button onclick="pickRandomStudent()" id="btn-pick-student" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center gap-2 transition shadow-sm">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  <span>Санамсаргүй сонгох</span>
+                </button>
+                <button onclick="resetPickedStudents()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-sm font-medium transition">
+                  Дахин эхлүүлэх
+                </button>
+              </div>
+            </div>
+
+            <!-- Exclude Option -->
+            <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+              <input type="checkbox" id="exclude-picked-checkbox" checked onchange="updateRosterStats()" class="w-4 h-4 rounded-sm text-indigo-600 focus:ring-indigo-500" />
+              <span>Сонгогдсон сурагчийг дахин сонгохгүй байх (Жагсаалтаас түр хасах)</span>
+            </label>
+
+            <!-- Student Roster Textarea -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label for="student-roster-input" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Сурагчдын нэрс (Мөр бүрт нэг нэр бичнэ үү)</label>
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="loadClassRoster()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Бүх сурагч ачаалах</button>
+                  <button type="button" onclick="saveStudentRoster()" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Жагсаалт хадгалах</button>
+                </div>
+              </div>
+              <textarea id="student-roster-input" rows="5" oninput="saveStudentRoster()" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+
+            <!-- Already Picked History -->
+            <div id="picked-history-wrapper" class="hidden">
+              <span class="text-xs font-semibold text-slate-400 block mb-1.5">Өмнө нь сонгогдсон сурагчид:</span>
+              <div id="picked-history-badges" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Automatic Team Generator -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-2xs flex flex-col justify-between space-y-5">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="users-round" class="w-5 h-5 text-emerald-600"></i>
+                  <span>Автомат Баг Хуваагч</span>
+                </h3>
+                <button onclick="copyTeamsToClipboard()" id="btn-copy-teams" class="hidden px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Хуулах</span>
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-end gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800">
+                <div class="flex-1 min-w-[140px]">
+                  <label for="team-count-select" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Багийн тоо сонгох</label>
+                  <select id="team-count-select" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                    <option value="2">2 баг</option>
+                    <option value="3" selected>3 баг</option>
+                    <option value="4">4 баг</option>
+                    <option value="5">5 баг</option>
+                    <option value="6">6 баг</option>
+                    <option value="7">7 баг</option>
+                    <option value="8">8 баг</option>
+                  </select>
+                </div>
+                <button onclick="generateTeams()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center gap-2 transition shadow-xs">
+                  <i data-lucide="split" class="w-4 h-4"></i>
+                  <span>Багт хуваах</span>
+                </button>
+              </div>
+
+              <!-- Generated Teams Grid -->
+              <div id="teams-output-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[380px] overflow-y-auto pr-1">
+                <div class="sm:col-span-2 text-center py-12 text-sm text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
+                  "Багт хуваах" товчийг дарж сурагчдыг тэнцүү багуудад хуваана уу.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: ENGLISH GRAMMAR, VOCABULARY FLASHCARDS & UNKNOWN   -->
+      <!-- ========================================================= -->
+      <section id="view-flashcards" class="view-section hidden space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Англи хэлний Дүрэм, Үгсийн сан & Flashcard</h2>
+            <p id="flashcard-owner-subtitle" class="text-sm text-slate-500 dark:text-slate-400">Олон багц карт, дүрмийн тайлбар, хэрэглээний үгс болон мэдэхгүй үгсээ давтаарай.</p>
+          </div>
+          <!-- Create New Deck Form Inline -->
+          <form onsubmit="handleCreateDeck(event)" class="flex flex-wrap items-center gap-2">
+            <input type="text" id="new-deck-title" placeholder="Шинэ багцын нэр..." required class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center gap-1.5 shrink-0 transition">
+              <i data-lucide="folder-plus" class="w-4 h-4"></i>
+              <span>Багц нэмэх</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Category Filter + Deck Selector Pills -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setDeckCategoryFilter('all')" data-cat-filter="all" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 transition">Бүх багц</button>
+            <button onclick="setDeckCategoryFilter('grammar')" data-cat-filter="grammar" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition">Англи хэлний дүрэм</button>
+            <button onclick="setDeckCategoryFilter('vocabulary')" data-cat-filter="vocabulary" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition">Хэрэглэгддэг үгс</button>
+            <button onclick="setDeckCategoryFilter('custom')" data-cat-filter="custom" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition">Миний нэмсэн багц</button>
+          </div>
+          <div id="flashcard-decks-bar" class="flex flex-wrap items-center gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Main Workspace Switcher -->
+        <div id="flashcard-workspace" class="space-y-6">
+          <!-- Deck Header & Mode Switcher -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span id="active-deck-category-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">Ангилал</span>
+                <h3 id="active-deck-title" class="font-bold text-lg text-slate-900 dark:text-white">Багц сонгоно уу</h3>
+                <button onclick="deleteActiveDeck()" title="Багцыг устгах" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <!-- Mastery Progress Bar -->
+              <div class="flex items-center gap-3">
+                <div class="w-44 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div id="deck-mastery-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <span id="deck-mastery-text" class="text-xs font-medium text-slate-500 dark:text-slate-400">0/0 цээжилсэн</span>
+              </div>
+            </div>
+
+            <!-- Sub-mode Tabs -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
+              <button onclick="setFlashcardSubMode('study')" data-fc-submode="study" class="fc-submode-btn px-3.5 py-2 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-2xs flex items-center gap-1.5">
+                <i data-lucide="flip-horizontal" class="w-3.5 h-3.5"></i>
+                <span>3D Карт давтах</span>
+              </button>
+              <button onclick="setFlashcardSubMode('unknown')" data-fc-submode="unknown" class="fc-submode-btn px-3.5 py-2 rounded-lg text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="bookmark-x" class="w-3.5 h-3.5 text-rose-500"></i>
+                <span>Мэдэхгүй үгс (<span id="submode-unknown-count">0</span>)</span>
+              </button>
+              <button onclick="setFlashcardSubMode('manage')" data-fc-submode="manage" class="fc-submode-btn px-3.5 py-2 rounded-lg text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                <span>Карт нэмэх / Засах</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- SUB-MODE A: 3D Flip Study Mode -->
+          <div id="fc-mode-study" class="space-y-5">
+            <div id="fc-study-stage" class="max-w-2xl mx-auto">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- SUB-MODE B: "Мэдэхгүй үгс" -->
+          <div id="fc-mode-unknown" class="hidden space-y-5">
+            <div id="fc-unknown-stage" class="max-w-3xl mx-auto">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- SUB-MODE C: Manage Cards in Active Deck -->
+          <div id="fc-mode-manage" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <form onsubmit="handleAddFlashcard(event)" class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 space-y-3 h-fit">
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Багцад шинэ карт нэмэх</h4>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Урд тал (Англи үг / Дүрэм / Асуулт)</label>
+                <textarea id="fc-front-input" rows="2" placeholder="Жнь: Determination /dɪˌtɜːmɪˈneɪʃən/" required class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Ар тал (Монгол орчуулга / Дүрмийн тайлбар / Жишээ)</label>
+                <textarea id="fc-back-input" rows="3" placeholder="Жнь: Шийдэмгий байдал, зорилгодоо хүрэх эрмэлзэл&#10;Жишээ: Determination helps you overcome obstacles." required class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"></textarea>
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center justify-center gap-2 transition">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Карт нэмэх</span>
+              </button>
+            </form>
+
+            <div id="fc-cards-list" class="lg:col-span-7 space-y-2.5 max-h-[460px] overflow-y-auto pr-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 5: ENGLISH GRAMMAR VIDEO LESSONS (Дүрмийн Видео)     -->
+      <!-- ========================================================= -->
+      <section id="view-videos" class="view-section hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Англи хэлний Дүрмийн Видео Хичээлүүд</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Хүнд ойлгомжтой тайлбар, бодит жишээтэй шилдэг дүрмийн хичээлүүдийг шууд үзэж судлаарай.</p>
+        </div>
+
+        <div id="grammar-videos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 6: IT KNOWLEDGE & CAREERS HUB (IT Мэдлэг & Мэргэжил) -->
+      <!-- ========================================================= -->
+      <section id="view-it-hub" class="view-section hidden space-y-8">
+        <!-- Hero Banner -->
+        <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-emerald-950 p-6 sm:p-8 text-white border border-slate-800 shadow-lg relative overflow-hidden">
+          <div class="relative z-10 max-w-3xl space-y-2.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Ирээдүйн бүтээгч, хамгаалагч, шинийг санаачлагчдад</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">IT Мэдлэг, Кибер Аюулгүй Байдал & Мэргэжлийн Ертөнц</h2>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Технологийг зөвхөн хэрэглэгч биш, ойлгож, хамгаалж, бүтээдэг хүн болоорой. AI-ийг ухаалаг ашиглах арга, хуурамч холбоос (Phishing) таних сорил, IT мэргэжлүүдийн сонирхолтой түүх болон видео хичээлүүдийг эндээс үзээрэй.
+            </p>
+          </div>
+        </div>
+
+        <!-- 1. PRACTICAL IT SKILLS: AI & PHISHING -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <!-- AI Smart Usage Module (6 cols) -->
+          <div class="xl:col-span-6 rounded-2xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                  <i data-lucide="bot" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900 dark:text-white">AI-ийг хэрхэн ухаалаг ашиглах вэ?</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Зөв асуулт (Prompt) + Баталгаажуулалт + Хувийн мэдээллийн хамгаалалт</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4-Part Prompt Formula -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-100 dark:border-indigo-900/50">
+                <span class="font-extrabold text-indigo-700 dark:text-indigo-300 block">1. Дүр (Role)</span>
+                <span class="text-slate-600 dark:text-slate-300">Багш, ментор шиг тайлбарла</span>
+              </div>
+              <div class="p-3 rounded-xl bg-violet-50/70 dark:bg-violet-950/35 border border-violet-100 dark:border-violet-900/50">
+                <span class="font-extrabold text-violet-700 dark:text-violet-300 block">2. Нөхцөл</span>
+                <span class="text-slate-600 dark:text-slate-300">Түвшин, зорилгоо хэлэх</span>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-100 dark:border-emerald-900/50">
+                <span class="font-extrabold text-emerald-700 dark:text-emerald-300 block">3. Даалгавар</span>
+                <span class="text-slate-600 dark:text-slate-300">Яг юу хийхийг тодорхой бичих</span>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/35 border border-amber-100 dark:border-amber-900/50">
+                <span class="font-extrabold text-amber-700 dark:text-amber-300 block">4. Хэлбэр</span>
+                <span class="text-slate-600 dark:text-slate-300">Жишээ, хүснэгт, алхмаар</span>
+              </div>
+            </div>
+
+            <!-- Interactive Prompt Scenario Switcher -->
+            <div class="space-y-3 pt-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Жишээ сонгох:</span>
+                <button onclick="selectAiPromptScenario('grammar')" data-ai-scenario="grammar" class="ai-scenario-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">Англи дүрэм ойлгох</button>
+                <button onclick="selectAiPromptScenario('code')" data-ai-scenario="code" class="ai-scenario-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Код/алдаа засах</button>
+                <button onclick="selectAiPromptScenario('plan')" data-ai-scenario="plan" class="ai-scenario-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">7 хоногийн төлөвлөгөө</button>
+              </div>
+
+              <div id="ai-prompt-tester-box" class="space-y-3">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- AI Golden Safety Rules -->
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-xs space-y-1.5">
+              <p class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                <span>AI ашиглах 3 алтан дүрэм:</span>
+              </p>
+              <p class="text-slate-600 dark:text-slate-300">• <strong>Баталгаажуул:</strong> AI хариултаа заримдаа төсөөлөн зохиож магадгүй — чухал баримтыг заавал нягтал.</p>
+              <p class="text-slate-600 dark:text-slate-300">• <strong>Нууц мэдээлэл бүү оруул:</strong> Нууц үг, OTP код, гэрийн хаяг, банкны дугаар, хувийн баримтыг хэзээ ч бүү бич.</p>
+              <p class="text-slate-600 dark:text-slate-300">• <strong>Өөрөө сэтгэ:</strong> AI-ийг шууд хуулах бус, өөрийн ойлголтыг тэлэх багш болгон ашигла.</p>
+            </div>
+          </div>
+
+          <!-- Phishing Detection & Interactive Spotter Game (6 cols) -->
+          <div class="xl:col-span-6 rounded-2xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                  <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900 dark:text-white">Phishing-ийг хэрхэн таних вэ?</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Хуурамч мессеж, холбоосыг илрүүлэх сургалт ба сорил</p>
+                </div>
+              </div>
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300">
+                Оноо: <span id="phishing-score-text">0 / 0</span>
+              </span>
+            </div>
+
+            <!-- Red Flags Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/50">
+                <p class="font-bold text-rose-700 dark:text-rose-300">Яаралтай айдас / шагнал</p>
+                <p class="text-slate-600 dark:text-slate-300 mt-0.5">"24 цагийн дотор хаагдана!" эсвэл "Үнэгүй скин/бэлэг ав!" гэж яаруулна.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/50">
+                <p class="font-bold text-amber-700 dark:text-amber-300">Хуурамч хаяг & нууц код</p>
+                <p class="text-slate-600 dark:text-slate-300 mt-0.5">Албан ёсны домайныг бага зэрэг өөрчилсөн линк болон нууц үг/OTP нэхнэ.</p>
+              </div>
+            </div>
+
+            <!-- Interactive Phishing Spotter Mini-Game -->
+            <div id="phishing-game-box" class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 p-4 sm:p-5 space-y-4">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. INTERACTIVE IT CAREERS EXPLORER -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-xl text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="rocket" class="w-5 h-5 text-indigo-600"></i>
+                <span>IT Мэргэжлүүдийн Сонирхолтой Ертөнц</span>
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                Мэргэжил бүр ямар бодит асуудлыг шийддэг, яагаад сонирхолтой болохыг харж, өөрт таалагдсаныг тэмдэглээрэй.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="setCareerFilter('all')" data-career-filter="all" class="career-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">Бүх мэргэжил (6)</button>
+              <button onclick="setCareerFilter('build')" data-career-filter="build" class="career-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Бүтээх & Дизайн</button>
+              <button onclick="setCareerFilter('security-cloud')" data-career-filter="security-cloud" class="career-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Хамгаалалт & Систем</button>
+              <button onclick="setCareerFilter('ai-data')" data-career-filter="ai-data" class="career-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">AI & Өгөгдөл</button>
+              <button onclick="setCareerFilter('saved')" data-career-filter="saved" class="career-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 transition">Сонирхсон (<span id="career-saved-count">0</span>)</button>
+            </div>
+          </div>
+
+          <div id="it-careers-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 3. CURATED IT & CYBERSECURITY VIDEO LESSONS -->
+        <div class="space-y-4">
+          <div>
+            <h3 class="font-bold text-xl text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="video" class="w-5 h-5 text-emerald-600"></i>
+              <span>IT, AI & Кибер Аюулгүй Байдлын Видео Хичээлүүд</span>
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Phishing таних, AI хурдан сурах, болон IT мэргэжлүүдийн ялгааг тайлбарласан богино, ойлгомжтой видеонууд.</p>
+          </div>
+          <div id="it-videos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LOGIN & ASSIGNED PASSWORDS MODAL                          -->
+  <!-- ========================================================= -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full p-5 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-2xl my-auto space-y-6">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/25">
+            <i data-lucide="key-round" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Сурагч & Багшийн Нэвтрэх Хэсэг</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Өөрийн нэрийг сонгоод өгөгдсөн нууц үгээрээ нэвтэрч хувийн Flashcard болон мэдэхгүй үгсээ хадгална уу.</p>
+          </div>
+        </div>
+        <button onclick="closeLoginModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Login Form (5 cols) -->
+        <form onsubmit="handleLoginSubmit(event)" class="lg:col-span-5 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 space-y-4 h-fit">
+          <div>
+            <label for="login-account-select" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Хэрэглэгч сонгох (Багш & 39 сурагч)</label>
+            <select id="login-account-select" onchange="onLoginAccountChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-indigo-500">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <div>
+            <label for="login-password-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Олгогдсон нууц үг</label>
+            <input type="password" id="login-password-input" placeholder="Нууц үгээ бичнэ үү..." required class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500" />
+            <p id="login-error-msg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 mt-1.5">Нууц үг буруу байна! Баруун талын нууц үгийн жагсаалтаас шалгана уу.</p>
+          </div>
+
+          <button type="submit" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Нэвтрэх</span>
+          </button>
+
+          <button type="button" onclick="quickLoginAsDemberelsaikhan()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Дэмбэрэлсайхан болж шууд орох (edu139)</span>
+          </button>
+
+          <!-- Optional Password Update for Selected Account -->
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
+            <span class="block text-[11px] font-semibold text-slate-400">Энэ хэрэглэгчийн нууц үгийг өөрчлөх (хүсвэл):</span>
+            <div class="flex gap-2">
+              <input type="text" id="new-assigned-pass-input" placeholder="Шинэ нууц үг" class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <button type="button" onclick="updateAccountPassword()" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-indigo-600 hover:text-white text-xs font-semibold transition">Хадгалах</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Right: Visible Assigned Passwords List (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Нэвтрэх нууц үгүүдийн жагсаалт (Багш & 39 сурагч)</h4>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Дарж сонгоод шууд нэвтрэх боломжтой.</p>
+            </div>
+            <input type="text" id="password-search-input" oninput="renderPasswordDirectory()" placeholder="Нэрээр хайх..." class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs w-40" />
+          </div>
+
+          <div id="password-directory-list" class="max-h-72 overflow-y-auto divide-y divide-slate-200/70 dark:divide-slate-800 pr-1 text-xs">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Баталгаажуулах</h3>
+      <p id="modal-desc" class="text-sm text-slate-500 dark:text-slate-400"></p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">Болих</button>
+        <button type="button" id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Баталгаажуулах</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'edumate_mn_state_v3';
+
+    // Сурагчдын жагсаалт (38 сурагч + Дэмбэрэлсайхан = 39 сурагч)
+    const CLASS_STUDENTS = [
+      'Амархүү Амардалай',
+      'Амарсайхан Лхагва-Очир',
+      'Анар-Эрдэнэ Зууннаст',
+      'Бадармаа Мягмарсүрэн',
+      'Бадрахдөл Баттөр',
+      'Бат-Ирээдүй Алтаншагай',
+      'Бат-Оргил Чинзориг',
+      'Баялаг-Эрдэнэ Отгон',
+      'Чингүн Баттулга',
+      'Чингүүн Эрдэнэбат',
+      'Даянтөгөлдөр Баярхүү',
+      'Энх-Аялгуу Баатархүү',
+      'Эрдэнэ-Очир Пүрэв-Эрдэнэ',
+      'Эрдэнэжаргал Нэргүй',
+      'Ганбаяр Цогбаяр',
+      'Гэгээнбилэг Амарбаясгалан',
+      'Ирээдүй Алтансүх',
+      'Итгэл Зоригоо',
+      'Жавзандулам Мөнхжаргал',
+      'Ханхонгор Базардарий',
+      'Хоролдорж Мөнхсайхан',
+      'Маралмаа Оюунболд',
+      'Мишээл Энхтүвшин',
+      'Мягмаржав Золжаргал',
+      'Номин Батмөнх',
+      'Номин-Эрдэнэ Батцогт',
+      'Одончимэг Бямбаа',
+      'Оргил Мөнх-Өлзий',
+      'Саруултөгс Отгонбаяр',
+      'Сод-Эрдэнэ Баттулга',
+      'Сүлд-Эрдэнэ Оюунбилэг',
+      'Тэмүүлэн Лхагвасүрэн',
+      'Цэлмүүн Батцэнгэл',
+      'Төгсжаргал Батаа',
+      'Удаанжаргал Батханд',
+      'Ундарла Очир',
+      'Урангоо Сүх-Эрдэнэ',
+      'Уранхолбоо Ариунаа',
+      'Дэмбэрэлсайхан'
+    ];
+
+    // Ойлгомжтой Англи хэлний дүрмийн YouTube видео хичээлүүд
+    const GRAMMAR_VIDEOS = [
+      {
+        id: 'vid_tenses_9m',
+        youtubeId: 'sCiG6rlk2Bc',
+        watchUrl: 'http://www.youtube.com/watch?v=sCiG6rlk2Bc',
+        channel: 'Brian Wiles',
+        duration: '8:53',
+        level: 'Анхан & Дунд шат',
+        title: 'Англи хэлний бүх цагийг хамгийн амархан аргаар ойлгох (9 мин)',
+        desc: 'Present, Past, Future цагуудын ялгаа ба бүтцийг энгийн, хурдан хугацаанд цэгцтэй ойлгоно.'
+      },
+      {
+        id: 'vid_conditionals',
+        youtubeId: 'vXp0ETWXbWo',
+        watchUrl: 'http://www.youtube.com/watch?v=vXp0ETWXbWo',
+        channel: 'English with Lucy',
+        duration: '10:58',
+        level: 'Дунд шат',
+        title: 'Нөхцөлт өгүүлбэрүүд (0, 1, 2, 3-р Conditionals) + Жишээ',
+        desc: '"If" нөхцөлт өгүүлбэрүүдийг хэзээ, ямар бүтцээр хэрэглэхийг бодит жишээ болон сорилтой тайлбарлана.'
+      },
+      {
+        id: 'vid_passive',
+        youtubeId: 'N7uvEllP5Jg',
+        watchUrl: 'http://www.youtube.com/watch?v=N7uvEllP5Jg',
+        channel: "Arnel's Everyday English",
+        duration: '12:30',
+        level: 'Дунд шат',
+        title: 'Идэвхгүй хэв (Passive Voice) — Алхам алхмаар',
+        desc: 'Идэвхтэй өгүүлбэрийг хэрхэн идэвхгүй хэв рүү зөв хувиргах болон өдөр тутмын ярианд хэрэглэх арга.'
+      },
+      {
+        id: 'vid_prepositions_10',
+        youtubeId: '8t4JKCvdLNE',
+        watchUrl: 'http://www.youtube.com/watch?v=8t4JKCvdLNE',
+        channel: 'linguamarina',
+        duration: '9:11',
+        level: 'Анхан & Дунд шат',
+        title: 'Угтвар үгсийн (in, at, on, to, for) 10 хялбар дүрэм',
+        desc: 'Англи хэл сурагчдын хамгийн их андуурдаг угтвар үгсийн ялгааг тодорхой жишээгээр тайлбарлана.'
+      },
+      {
+        id: 'vid_in_on_at',
+        youtubeId: '92XBCRYZ1S8',
+        watchUrl: 'http://www.youtube.com/watch?v=92XBCRYZ1S8',
+        channel: 'English with Lucy',
+        duration: '13:57',
+        level: 'Анхан шат',
+        title: 'IN / ON / AT — Цаг хугацаа ба Байрлалын угтвар үгс',
+        desc: 'Яагаад таксинд "in a taxi", харин автобусанд "on a bus" гэдэг вэ? Ойлгомжтой тайлбарыг эндээс үзээрэй.'
+      },
+      {
+        id: 'vid_16_tenses',
+        youtubeId: 'Ljjiw9mC_Cg',
+        watchUrl: 'http://www.youtube.com/watch?v=Ljjiw9mC_Cg',
+        channel: 'English with Lucy',
+        duration: '28:32',
+        level: 'Бүх түвшин',
+        title: 'Цаг нөхцөлүүдийн дэлгэрэнгүй тайлбар (Present, Past, Future)',
+        desc: 'Бүх цагийн нөхцөлийг өгүүлбэрийн бүтэц, хэрэглээний жишээтэй нь гүнзгийрүүлэн цэгцлэх хичээл.'
+      }
+    ];
+
+    // IT, AI & Кибер аюулгүй байдлын видео хичээлүүд
+    const IT_VIDEOS = [
+      {
+        id: 'it_vid_phishing_spot',
+        youtubeId: 'iHetr8xTWIU',
+        watchUrl: 'http://www.youtube.com/watch?v=iHetr8xTWIU',
+        channel: 'Cyber Safety',
+        duration: 'Богино хичээл',
+        badge: 'Phishing таних',
+        title: 'How to Spot a Phishing Email — Хуурамч имэйл/мессежийг хэрхэн илрүүлэх вэ?',
+        desc: 'Хуурамч илгээгч, сэжигтэй холбоос болон яаралтай болгож хуурах арга барилыг шууд жишээгээр танина.'
+      },
+      {
+        id: 'it_vid_phishing_6m',
+        youtubeId: 'XBkzBrXlle0',
+        watchUrl: 'http://www.youtube.com/watch?v=XBkzBrXlle0',
+        channel: 'Cybersecurity Basics',
+        duration: '6 мин',
+        badge: 'Кибер хамгаалалт',
+        title: 'Phishing Explained In 6 Minutes — Phishing халдлага хэрхэн ажилладаг вэ?',
+        desc: 'Халдагчид хэрхэн итгэл төрүүлж мэдээлэл хулгайлахыг 6 минутад маш ойлгомжтой тайлбарлана.'
+      },
+      {
+        id: 'it_vid_learn_ai_18m',
+        youtubeId: '0Tch0N5nsRU',
+        watchUrl: 'http://www.youtube.com/watch?v=0Tch0N5nsRU',
+        channel: 'Dan Martell',
+        duration: '18 мин',
+        badge: 'AI сурах арга',
+        title: 'How to learn AI in 18 minutes — Хиймэл оюун ухааныг хурдан, зөв сурах арга',
+        desc: 'Хоцрохгүйгээр AI-ийн үндсийг ойлгож, өдөр тутмын суралцах болон бүтээх ажилд хэрхэн нэвтрүүлэх зөвлөмж.'
+      },
+      {
+        id: 'it_vid_ai_tips_7',
+        youtubeId: 'NmHUzJEGjhU',
+        watchUrl: 'http://www.youtube.com/watch?v=NmHUzJEGjhU',
+        channel: 'AI Practical Guide',
+        duration: 'Практик зөвлөгөө',
+        badge: 'AI ухаалаг хэрэглээ',
+        title: 'How to Use AI Effectively: 7 Practical Tips — AI-ийг үр дүнтэй ашиглах 7 зөвлөгөө',
+        desc: 'Энгийн асуултаас илүү нарийн, чанартай хариулт авахын тулд ямар 7 дадал хэвшүүлэх ёстойг харуулна.'
+      },
+      {
+        id: 'it_vid_it_degrees',
+        youtubeId: 'BYKAt8xjXyo',
+        watchUrl: 'http://www.youtube.com/watch?v=BYKAt8xjXyo',
+        channel: 'Tech Careers',
+        duration: 'Мэргэжлийн тойм',
+        badge: 'IT мэргэжлүүд',
+        title: 'IT Degrees Explained: Software, AI, Cybersecurity, Data Science',
+        desc: 'Програм хангамж, AI, кибер аюулгүй байдал, өгөгдлийн шинжлэх ухааны чиглэлүүдийн ялгаа ба боломжууд.'
+      },
+      {
+        id: 'it_vid_cs_vs_cyber',
+        youtubeId: 'RKWPxsCJdFw',
+        watchUrl: 'http://www.youtube.com/watch?v=RKWPxsCJdFw',
+        channel: 'Sajjaad Khader',
+        duration: 'Мэргэжил сонголт',
+        badge: 'CS vs Cyber Security',
+        title: 'Choosing Between Computer Science VS Cyber Security — Аль чиглэл танд тохирох вэ?',
+        desc: 'Код бичиж систем бүтээх болон системийг хамгаалах хоёр замын онцлог, ур чадварыг харьцуулна.'
+      }
+    ];
+
+    // AI Prompt жишээ өгөгдөл
+    const AI_PROMPT_SCENARIOS = {
+      grammar: {
+        label: 'Англи дүрэм ойлгох',
+        weak: 'Present perfect тайлбарла.',
+        strong: 'Чи надад англи хэлний багш шиг тайлбарлаарай. Би дунд шатны сурагч. Present Perfect ба Past Simple цагийн гол ялгааг 3 богино дүрэм, тус бүр 2 жишээ өгүүлбэр (монгол орчуулгатай) болон 2 богино дасгалаар харуул.',
+        tip: 'Дүр (багш), түвшин (дунд шат), зорилго (ялгааг ойлгох), хэлбэр (3 дүрэм + жишээ + дасгал) тодорхой тул шууд суралцахад бэлэн хариулт өгнө.'
+      },
+      code: {
+        label: 'Код / алдаа засах',
+        weak: 'Миний код ажиллахгүй байна, засаад өг.',
+        strong: 'Чи туршлагатай програм хөгжүүлэгч шиг хандаарай. Би HTML/JS дээр товч дарахад жагсаалт шинэчлэх функц бичсэн боловч алдаа гарч байна. Алдааны шалтгааныг 2 өгүүлбэрээр тайлбарлаад, зөв хувилбарыг тайлбартай нь бичиж өг.',
+        tip: 'Юу хийхийг зорьсон, ямар хэл дээр байгаа, яагаад засахыг тодорхой хэлснээр илүү оновчтой тусламж авна.'
+      },
+      plan: {
+        label: '7 хоногийн сурах төлөвлөгөө',
+        weak: 'Надад төлөвлөгөө гаргаад өг.',
+        strong: 'Чи миний суралцах ментор байгаарай. Би өдөрт 40 минут завтай бөгөөд дараагийн 7 хоногт 60 шинэ англи үг цээжилж, phishing таних дадал суумаар байна. Өдөр бүрийн богино алхмыг хүснэгт эсвэл жагсаалтаар гарга.',
+        tip: 'Цагийн хязгаар (өдөрт 40 мин) болон бодит зорилгыг хэлбэл хэрэгжүүлж болох төлөвлөгөө гарна.'
+      }
+    };
+
+    // Phishing таних сорилын 4 бодит жишээ
+    const PHISHING_SCENARIOS = [
+      {
+        id: 'ph1',
+        sender: 'free-skins-event@game-reward-drop.xyz',
+        subject: 'ЯАРАЛТАЙ! Таны аккаунтад 5000 үнэгүй эрдэнийн чулуу бэлэглэлээ!',
+        preview: 'Санамсаргүй азтан боллоо! 15 минутын дотор доорх холбоосоор орж нэвтрэх нэр, нууц үг, баталгаажуулах кодоо оруулж шагналаа авна уу: http://login-game-bonus-xyz.com/claim',
+        isPhishing: true,
+        reason: 'Phishing мөн! Хэт яаруулсан ("15 минутын дотор"), үнэгүй том шагнал амласан, сэжигтэй домайнтай бөгөөд нэвтрэх нууц үг/код нэхэж байна.'
+      },
+      {
+        id: 'ph2',
+        sender: 'edu-portal@school-updates.org',
+        subject: 'Энэ долоо хоногийн хичээлийн хуваарийн сануулга',
+        preview: 'Сайн байна уу сурагчид аа. Лхагва гарагийн давтлагын цаг 15:00-д тогтсон. Хэрэв асуулт байвал ангийн багштайгаа хичээл дээр эсвэл албан ёсны сувгаар холбогдоорой (хувийн нууц үг шаардахгүй).',
+        isPhishing: false,
+        reason: 'Аюулгүй мэдэгдэл! Ямар ч яаралтай сүрдүүлэг, сэжигтэй линк эсвэл нууц үг/код нэхсэн шаардлага байхгүй ердийн мэдээлэл байна.'
+      },
+      {
+        id: 'ph3',
+        sender: 'security@pay-verify-alert-help.com',
+        subject: 'Анхааруулга: Таны бүртгэл 2 цагийн дараа түгжигдэнэ!',
+        preview: 'Хэвийн бус нэвтрэлт илэрлээ. Түгжигдэхээс сэргийлж энд дарж одоо баталгаажуулна уу: https://secure-account-check-verify.info/login',
+        isPhishing: true,
+        reason: 'Phishing мөн! Айдас төрүүлж ("түгжигдэнэ"), албан ёсны бус урт хаяг руу хөтөлж нэвтрэх мэдээлэл авах зорилготой сонгодог phishing загвар.'
+      },
+      {
+        id: 'ph4',
+        sender: 'no-reply@github.com',
+        subject: 'Шинэ төхөөрөмжөөс нэвтэрсэн тухай мэдэгдэл',
+        preview: 'Таны бүртгэлд шинэ хөтөчөөс нэвтэрлээ. Хэрэв энэ та өөрөө бол энэ мессежийг тоохгүй орхиж болно; нууц үгээ мессежээр бүү илгээгээрэй.',
+        isPhishing: false,
+        reason: 'Аюулгүй / Бодит жишээ! Тодорхой илгээгчтэй, "хэрэв та өөрөө бол юу ч хийх шаардлагагүй" гэсэн тайван мэдэгдэл бөгөөд линкээр дамжуулж нууц үг асуугаагүй.'
+      }
+    ];
+
+    // IT мэргэжлүүдийн сонирхолтой танилцуулга (6 мэргэжил)
+    const IT_CAREERS = [
+      {
+        id: 'career_swe',
+        group: 'build',
+        badge: 'Бүтээх & Код',
+        title: 'Software & Web Developer',
+        mnTitle: 'Програм & Веб Хөгжүүлэгч',
+        hook: 'Өөрийн санааг бодит вэбсайт, гар утасны апп, эсвэл тоглоом болгон амилуулдаг дижитал архитектор.',
+        solves: 'Хүмүүсийн өдөр тутмын ажлыг хөнгөвчлөх апп, боловсролын платформ, тоглоом, системүүдийг бүтээж, хурдан, найдвартай ажиллуулдаг.',
+        skills: 'HTML/CSS/JS, Python, Git, Problem Solving',
+        accent: 'indigo'
+      },
+      {
+        id: 'career_cyber',
+        group: 'security-cloud',
+        badge: 'Хамгаалалт & Мөрдөлт',
+        title: 'Cybersecurity Analyst / Ethical Hacker',
+        mnTitle: 'Кибер Аюулгүй Байдлын Мэргэжилтэн',
+        hook: 'Хакеруудын өмнө сүвэгчлэлийг олж хаан, дижитал ертөнцийг хамгаалдаг "сайн талын хакер" (Ethical Hacker).',
+        solves: 'Phishing халдлага, мэдээлэл алдагдах, систем гацахаас сэргийлж эмнэлэг, сургууль, компани, хэрэглэгчдийн өгөгдлийг хамгаалдаг.',
+        skills: 'Сүлжээний үндэс, Linux, Phishing/Threat анализ, Нууцлал',
+        accent: 'rose'
+      },
+      {
+        id: 'career_ai',
+        group: 'ai-data',
+        badge: 'Ирээдүйн Технологи',
+        title: 'AI & Machine Learning Engineer',
+        mnTitle: 'Хиймэл Оюун Ухааны Инженер',
+        hook: 'Зураг, дуу хоолой, текст ойлгож, суралцдаг ухаалаг системүүдийг сургаж, хөгжүүлдэг шинийг бүтээгч.',
+        solves: 'Ухаалаг туслах, хэл орчуулга, эрүүл мэндийн зураг шинжилгээ, автомат зөвлөх системүүдийг илүү зөв, аюулгүй болгодог.',
+        skills: 'Python, Математик/Логик, Өгөгдөл бэлтгэх, Prompt & Model ойлголт',
+        accent: 'violet'
+      },
+      {
+        id: 'career_data',
+        group: 'ai-data',
+        badge: 'Тренд & Шинжилгээ',
+        title: 'Data Scientist & Data Analyst',
+        mnTitle: 'Өгөгдөл Шинжээч & Судлаач',
+        hook: 'Сая сая тоо, мэдээллийн дундаас нуугдмал зүй тогтол, ирээдүйн трендийг олж хардаг мөрдөгч.',
+        solves: 'Ямар бүтээгдэхүүн, үйлчилгээ хэрэгтэй байгааг тооцоолох, цаг агаар/эдийн засаг/боловсролын өгөгдөлд тулгуурлан зөв шийдвэр гаргахад тусалдаг.',
+        skills: 'SQL, Excel/Sheets, Python, График дүрслэл, Шүүмжлэлт сэтгэлгээ',
+        accent: 'emerald'
+      },
+      {
+        id: 'career_cloud',
+        group: 'security-cloud',
+        badge: 'Дэд Бүтэц & Тогтвортой байдал',
+        title: 'Cloud & DevOps / Network Engineer',
+        mnTitle: 'Үүлэн Технологи & Сүлжээний Инженер',
+        hook: 'Сая сая хэрэглэгч зэрэг ороход ч вэб, тоглоом, апп уналгүй ажиллах "үл үзэгдэх хөдөлгүүр"-ийг барьдаг инженер.',
+        solves: 'Сервер, үүлэн орчин (Cloud), сүлжээний урсгалыг найдвартай, хурдан, автоматаар ажиллуулж, системийг тасралтгүй байлгадаг.',
+        skills: 'Cloud үндэс, Сүлжээ (DNS, HTTP, IP), Автоматжуулалт',
+        accent: 'sky'
+      },
+      {
+        id: 'career_ux',
+        group: 'build',
+        badge: 'Дизайн & Хэрэглэгч',
+        title: 'UI/UX Designer & Product Builder',
+        mnTitle: 'UI/UX Дизайнер & Бүтээгдэхүүн Бүтээгч',
+        hook: 'Апп, вэбсайтыг нүдэнд дулаахан, хэрэглэхэд дэндүү ойлгомжтой, сэтгэл татам болгодог бүтээлч сэтгэгч.',
+        solves: 'Хэрэглэгч төөрөлгүй зорилгодоо хурдан хүрэх дизайн, товч, өнгө, бүтцийг судалж, жинхэнэ хэрэгтэй бүтээгдэхүүн болгон хөгжүүлдэг.',
+        skills: 'Хэрэглэгчийн судалгаа, Layout/Өнгө зүй, Прототип, Бүтээлч сэтгэлгээ',
+        accent: 'amber'
+      }
+    ];
+
+    // Багш болон 39 сурагчийн нэвтрэх эрх, нууц үг үүсгэх функц
+    function buildInitialAccounts() {
+      const accounts = [
+        {
+          id: 'teacher',
+          name: 'Ангийн Багш',
+          role: 'Багш',
+          password: 'edu100'
+        }
+      ];
+
+      CLASS_STUDENTS.forEach((studentName, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        accounts.push({
+          id: `student_${num}`,
+          name: studentName,
+          role: 'Сурагч',
+          password: `edu${101 + idx}`
+        });
+      });
+      return accounts;
+    }
+
+    // Олон карттай Англи хэлний дүрэм & үгсийн сангийн багцууд (42 карт)
+    function createStarterDecks() {
+      return [
+        {
+          id: 'deck_grammar_tenses',
+          title: 'Дүрэм 1: Цаг нөхцөлүүд (10 карт)',
+          category: 'grammar',
+          cards: [
+            {
+              id: 'gt1',
+              front: 'Present Simple (Энгийн одоо цаг)',
+              back: 'Бүтэц: Subject + V1 (he/she/it + V-s/es)\nХэрэглээ: Тогтмол зуршил, байнга давтагддаг үйл, үнэн зүйл.\nЖишээ: Demberelsaikhan practices English every day.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gt2',
+              front: 'Present Continuous (Үргэлжилж буй одоо цаг)',
+              back: 'Бүтэц: am / is / are + V-ing\nХэрэглээ: Яг одоо ярьж байх үед эсвэл түр зуур болж буй үйлдэл.\nЖишээ: They are watching a grammar lesson right now.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gt3',
+              front: 'Past Simple (Энгийн өнгөрсөн цаг)',
+              back: 'Бүтэц: Subject + V2 / Verb-ed (үгүйсгэх: didn’t + V1)\nХэрэглээ: Өнгөрсөнд тодорхой цагт дууссан үйл явдал.\nЖишээ: We finished our project yesterday.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gt4',
+              front: 'Past Continuous (Үргэлжилж буй өнгөрсөн цаг)',
+              back: 'Бүтэц: was / were + V-ing\nХэрэглээ: Өнгөрсөнд тодорхой мөчид эсвэл өөр үйл явдал болох үед үргэлжилж байсан үйл.\nЖишээ: I was studying when you called.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gt5',
+              front: 'Present Perfect (Төгс одоо цаг)',
+              back: 'Бүтэц: have / has + V3 (Past Participle)\nХэрэглээ: Өнгөрсөнд болсон ч одоогийн үр дүн, туршлагатай холбоотой үйл.\nЖишээ: She has learned 50 new words this week.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gt6',
+              front: 'Present Perfect Continuous (Төгс үргэлжилж буй одоо цаг)',
+              back: 'Бүтэц: have / has + been + V-ing\nХэрэглээ: Өнгөрсөнд эхлээд одоо хүртэл үргэлжилж буй үйлийн үргэлжилсэн хугацаа.\nЖишээ: He has been living here for three years.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gt7',
+              front: 'Past Perfect (Төгс өнгөрсөн цаг)',
+              back: 'Бүтэц: had + V3\nХэрэглээ: Өнгөрсөнд болсон өөр нэг үйл явдлаас өмнө дууссан үйл.\nЖишээ: The train had left before we arrived.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gt8',
+              front: 'Future Simple: WILL (Энгийн ирээдүй цаг)',
+              back: 'Бүтэц: will + V1\nХэрэглээ: Ярьж байх мөчид шууд гаргасан шийдвэр, амлалт, таамаг.\nЖишээ: I will help you check your homework.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gt9',
+              front: 'Future Intention: BE GOING TO',
+              back: 'Бүтэц: am / is / are + going to + V1\nХэрэглээ: Урьдчилан төлөвлөсөн зорилго эсвэл тодорхой шинж тэмдэг.\nЖишээ: We are going to take an English test on Friday.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gt10',
+              front: 'FOR vs SINCE (Хугацаа заах үгс)',
+              back: 'FOR + хугацааны урт (for 2 hours, for 5 days, for a long time).\nSINCE + эхэлсэн цэг / цаг (since 2024, since Monday, since morning).',
+              mastered: false,
+              unknown: false
+            }
+          ]
+        },
+        {
+          id: 'deck_grammar_rules',
+          title: 'Дүрэм 2: Нөхцөлт, Модаль, Идэвхгүй хэв & Артикл (10 карт)',
+          category: 'grammar',
+          cards: [
+            {
+              id: 'gr1',
+              front: 'Zero Conditional (0-р нөхцөлт өгүүлбэр)',
+              back: 'Бүтэц: If + Present Simple, ... Present Simple\nХэрэглээ: Байгалийн жам, шинжлэх ухааны баримт, байнга үнэн зүйл.\nЖишээ: If you heat ice, it melts.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gr2',
+              front: 'First Conditional (1-р нөхцөлт өгүүлбэр)',
+              back: 'Бүтэц: If + Present Simple, ... will + V1\nХэрэглээ: Ирээдүйд биелэх боломжит нөхцөл ба үр дагавар.\nЖишээ: If you revise every day, you will pass easily.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gr3',
+              front: 'Second Conditional (2-р нөхцөлт өгүүлбэр)',
+              back: 'Бүтэц: If + Past Simple, ... would + V1\nХэрэглээ: Одоо эсвэл ирээдүйн төсөөллийн, бодит бус нөхцөл.\nЖишээ: If I spoke fluent English, I would travel abroad.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gr4',
+              front: 'Third Conditional (3-р нөхцөлт өгүүлбэр)',
+              back: 'Бүтэц: If + had + V3, ... would have + V3\nХэрэглээ: Өнгөрсөнд өөрөөр болсон бол ямар үр дүн гарах байсныг харамсах/төсөөлөх.\nЖишээ: If I had studied earlier, I wouldn’t have panicked.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gr5',
+              front: 'Modal: SHOULD / OUGHT TO',
+              back: 'Хэрэглээ: Зөвлөгөө өгөх, зөв зүйлийг санал болгох.\nЖишээ: You should take notes during video lessons.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gr6',
+              front: 'Modal: MUST vs HAVE TO',
+              back: 'MUST: дотоод хүчтэй шаардлага, дүрэм.\nHAVE TO: гаднын нөхцөл, үүрэг хариуцлага.\nЖишээ: Students must wear ID / We have to submit by 5 PM.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gr7',
+              front: 'Modal: CAN / COULD / MAY / MIGHT',
+              back: 'CAN / COULD: чадвар, зөвшөөрөл, хүсэлт.\nMAY / MIGHT: магадлал (байж магадгүй).\nЖишээ: It might rain later today.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gr8',
+              front: 'Passive Voice (Идэвхгүй хэв)',
+              back: 'Бүтэц: be (тохирох цаг дээр) + V3\nХэрэглээ: Үйлдэл хийгчээс илүү үйлдэл өөрөө чухал үед.\nЖишээ: This app is used by students and teachers.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gr9',
+              front: 'Articles: A / AN vs THE',
+              back: 'A / AN: тоологдох ганц тооны нэр үгийн өмнө анх дурдахад (эгшиг авианы өмнө AN).\nTHE: тодорхой, өмнө дурдсан эсвэл цорын ганц зүйл.',
+              mastered: false,
+              unknown: false
+            },
+            {
+              id: 'gr10',
+              front: 'Countable vs Uncountable Nouns',
+              back: 'Тоологдох: many, a few, books, ideas.\nТоологдохгүй: much, a little, information, advice, water.\nЖишээ: Can you give me some advice?',
+              mastered: false,
+              unknown: false
+            }
+          ]
+        },
+        {
+          id: 'deck_vocab_verbs',
+          title: 'Үгсийн сан 1: Хэрэглээний Үйл үгс (11 карт)',
+          category: 'vocabulary',
+          cards: [
+            { id: 'vv1', front: 'achieve /əˈtʃiːv/', back: 'хүрэх, амжилтад хүрэх — She achieved her goal through hard work.', mastered: false, unknown: true },
+            { id: 'vv2', front: 'improve /ɪmˈpruːv/', back: 'сайжруулах, дээшлүүлэх — Flashcards help improve memory.', mastered: false, unknown: false },
+            { id: 'vv3', front: 'require /rɪˈkwaɪər/', back: 'шаардах — Good focus requires quiet time.', mastered: false, unknown: false },
+            { id: 'vv4', front: 'provide /prəˈvaɪd/', back: 'хангах, өгөх — The guide provides clear examples.', mastered: false, unknown: false },
+            { id: 'vv5', front: 'explain /ɪkˈspleɪn/', back: 'тайлбарлах — Please explain this rule in simple words.', mastered: false, unknown: false },
+            { id: 'vv6', front: 'compare /kəmˈpeər/', back: 'харьцуулах — Compare the two sentences carefully.', mastered: false, unknown: false },
+            { id: 'vv7', front: 'develop /dɪˈveləp/', back: 'хөгжүүлэх — Daily practice develops fluency.', mastered: false, unknown: false },
+            { id: 'vv8', front: 'consider /kənˈsɪdər/', back: 'авч үзэх, бодож үзэх — Consider all options before deciding.', mastered: false, unknown: false },
+            { id: 'vv9', front: 'encourage /ɪnˈkʌrɪdʒ/', back: 'урамшуулах, дэмжих — Teachers encourage active learning.', mastered: false, unknown: false },
+            { id: 'vv10', front: 'avoid /əˈvɔɪd/', back: 'зайлсхийх — Avoid rushing through grammar rules.', mastered: false, unknown: false },
+            { id: 'vv11', front: 'participate /pɑːˈtɪsɪpeɪt/', back: 'оролцох — Everyone is welcome to participate.', mastered: false, unknown: false }
+          ]
+        },
+        {
+          id: 'deck_vocab_daily',
+          title: 'Үгсийн сан 2: Тэмдэг нэр, Холбоос & Хэлц үгс (11 карт)',
+          category: 'vocabulary',
+          cards: [
+            { id: 'vd1', front: 'essential /ɪˈsenʃəl/', back: 'зайлшгүй чухал — Consistency is essential for language learning.', mastered: false, unknown: true },
+            { id: 'vd2', front: 'accurate /ˈækjərət/', back: 'нарийн зөв, алдаагүй — Check if your translation is accurate.', mastered: false, unknown: false },
+            { id: 'vd3', front: 'efficient /ɪˈfɪʃənt/', back: 'үр ашигтай — Spaced repetition is an efficient method.', mastered: false, unknown: false },
+            { id: 'vd4', front: 'obvious /ˈɒbviəs/', back: 'илт тодорхой — The answer was obvious after reading twice.', mastered: false, unknown: false },
+            { id: 'vd5', front: 'reliable /rɪˈlaɪəbəl/', back: 'найдвартай — A reliable plan keeps you on track.', mastered: false, unknown: false },
+            { id: 'vd6', front: 'therefore /ˈðeəfɔːr/', back: 'тиймээс, иймд — He practiced daily; therefore, he improved fast.', mastered: false, unknown: false },
+            { id: 'vd7', front: 'however /haʊˈevər/', back: 'гэсэн хэдий ч — The topic seemed hard; however, it became clear.', mastered: false, unknown: false },
+            { id: 'vd8', front: 'although /ɔːlˈðəʊ/', back: 'хэдийгээр — Although it was late, she finished the deck.', mastered: false, unknown: false },
+            { id: 'vd9', front: 'instead of /ɪnˈsted əv/', back: 'ийн оронд — Read an English article instead of scrolling.', mastered: false, unknown: false },
+            { id: 'vd10', front: 'figure out /ˈfɪɡər aʊt/', back: 'ойлгож мэдэх, учрыг олох — I finally figured out the grammar rule.', mastered: false, unknown: false },
+            { id: 'vd11', front: 'keep up with /kiːp ʌp wɪð/', back: 'хоцролгүй гүйцэх, хөл нийлүүлэх — Keep up with your weekly review.', mastered: false, unknown: false }
+          ]
+        }
+      ];
+    }
+
+    // Default Mongolian Demo Data
+    function getDefaultState() {
+      const now = Date.now();
+      const hour = 3600 * 1000;
+      const day = 24 * hour;
+
+      const formatLocalISO = (msOffset) => {
+        const d = new Date(now + msOffset);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      };
+
+      const accounts = buildInitialAccounts();
+      const starterDecks = createStarterDecks();
+
+      const perUserData = {};
+      accounts.forEach((acc) => {
+        perUserData[acc.id] = {
+          decks: createStarterDecks(),
+          activeDeckId: 'deck_grammar_tenses'
+        };
+      });
+
+      return {
+        theme: 'light',
+        activeTab: 'dashboard',
+        pomodoroSessions: 2,
+        accounts,
+        currentUserId: null,
+        guestDecks: starterDecks,
+        guestActiveDeckId: 'deck_grammar_tenses',
+        perUserData,
+        savedCareers: ['career_swe', 'career_cyber'],
+        tasks: [
+          {
+            id: 't1',
+            subject: 'Англи хэл',
+            title: 'Цаг нөхцөл ба Conditional Flashcard карт давтах',
+            priority: 'Яаралтай',
+            due: formatLocalISO(12 * hour),
+            completed: false
+          },
+          {
+            id: 't2',
+            subject: 'Англи хэл',
+            title: 'Дүрмийн видео хичээлүүд үзэж тэмдэглэл хөтлөх',
+            priority: 'Дунд',
+            due: formatLocalISO(2 * day),
+            completed: false
+          },
+          {
+            id: 't3',
+            subject: 'Мэдээлэл зүй',
+            title: 'Веб хуудасны шинэчлэл шалгах',
+            priority: 'Энгийн',
+            due: formatLocalISO(4 * day),
+            completed: false
+          }
+        ],
+        students: [...CLASS_STUDENTS],
+        pickedStudents: []
+      };
+    }
+
+    // Global Application State
+    let state = loadState();
+    let taskFilter = 'all';
+    let deckCategoryFilter = 'all';
+    let currentFcSubMode = 'study';
+
+    // Pomodoro Runtime State
+    let pomoState = {
+      mode: 'focus',
+      totalSeconds: 25 * 60,
+      remainingSeconds: 25 * 60,
+      isRunning: false,
+      intervalId: null
+    };
+
+    // Flashcard Study Runtime State
+    let fcStudyIndex = 0;
+    let fcIsFlipped = false;
+    let fcUnknownIndex = 0;
+    let fcUnknownFlipped = false;
+    let lastGeneratedTeams = [];
+
+    // IT Hub Runtime State
+    let currentAiScenario = 'grammar';
+    let phishingIndex = 0;
+    let phishingAnswered = {};
+    let careerFilter = 'all';
+
+    function getCurrentUser() {
+      return state.accounts.find((a) => a.id === state.currentUserId) || null;
+    }
+
+    function ensureUserBucket(userId) {
+      if (!state.perUserData) state.perUserData = {};
+      if (!state.perUserData[userId]) {
+        state.perUserData[userId] = {
+          decks: createStarterDecks(),
+          activeDeckId: 'deck_grammar_tenses'
+        };
+      }
+      return state.perUserData[userId];
+    }
+
+    function getUserDecks() {
+      const user = getCurrentUser();
+      if (user) {
+        return ensureUserBucket(user.id).decks;
+      }
+      if (!Array.isArray(state.guestDecks)) {
+        state.guestDecks = createStarterDecks();
+      }
+      return state.guestDecks;
+    }
+
+    function setUserDecks(newDecks) {
+      const user = getCurrentUser();
+      if (user) {
+        ensureUserBucket(user.id).decks = newDecks;
+      } else {
+        state.guestDecks = newDecks;
+      }
+    }
+
+    function getUserActiveDeckId() {
+      const user = getCurrentUser();
+      if (user) {
+        return ensureUserBucket(user.id).activeDeckId;
+      }
+      return state.guestActiveDeckId;
+    }
+
+    function setUserActiveDeckId(deckId) {
+      const user = getCurrentUser();
+      if (user) {
+        ensureUserBucket(user.id).activeDeckId = deckId;
+      } else {
+        state.guestActiveDeckId = deckId;
+      }
+    }
+
+    function getAllUnknownCards() {
+      const decks = getUserDecks();
+      const result = [];
+      decks.forEach((deck) => {
+        (deck.cards || []).forEach((card) => {
+          if (card.unknown) {
+            result.push({
+              ...card,
+              deckId: deck.id,
+              deckTitle: deck.title
+            });
+          }
+        });
+      });
+      return result;
+    }
+
+    // =========================================================
+    // STORAGE & INITIALIZATION
+    // =========================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          accounts: Array.isArray(parsed.accounts) && parsed.accounts.length ? parsed.accounts : def.accounts,
+          perUserData: parsed.perUserData && typeof parsed.perUserData === 'object' ? parsed.perUserData : def.perUserData
+        };
+      } catch (e) {
+        console.error('LocalStorage уншихад алдаа гарлаа:', e);
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('LocalStorage хадгалахад алдаа гарлаа:', e);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(state.theme);
+      initDefaultDueInput();
+      renderAll();
+      switchTab(state.activeTab || 'dashboard');
+
+      window.addEventListener('keydown', (e) => {
+        if (state.activeTab !== 'flashcards') return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+        if (currentFcSubMode === 'study') {
+          if (e.code === 'Space') {
+            e.preventDefault();
+            flipStudyCard();
+          } else if (e.code === 'ArrowRight') {
+            nextStudyCard();
+          } else if (e.code === 'ArrowLeft') {
+            prevStudyCard();
+          }
+        } else if (currentFcSubMode === 'unknown') {
+          if (e.code === 'Space') {
+            e.preventDefault();
+            flipUnknownCard();
+          } else if (e.code === 'ArrowRight') {
+            nextUnknownCard();
+          } else if (e.code === 'ArrowLeft') {
+            prevUnknownCard();
+          }
+        }
+      });
+    });
+
+    function initDefaultDueInput() {
+      const dueInput = document.getElementById('task-due');
+      if (dueInput) {
+        const tomorrow = new Date(Date.now() + 24 * 3600 * 1000);
+        const pad = (n) => String(n).padStart(2, '0');
+        dueInput.value = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}T18:00`;
+      }
+    }
+
+    function renderAll() {
+      renderUserHeaderUI();
+      renderDashboard();
+      renderTasks();
+      renderTeacherRoster();
+      renderFlashcardDecks();
+      renderGrammarVideos();
+      renderItHub();
+      updatePomodoroUI();
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // LOGIN / LOGOUT / DEMBERELSAIKHAN QUICK LOGIN
+    // =========================================================
+    function quickLoginAsDemberelsaikhan() {
+      let acc = state.accounts.find((a) => a.name === 'Дэмбэрэлсайхан');
+      if (!acc) {
+        acc = { id: 'student_39', name: 'Дэмбэрэлсайхан', role: 'Сурагч', password: 'edu139' };
+        state.accounts.push(acc);
+      }
+      if (!state.students.includes('Дэмбэрэлсайхан')) {
+        state.students.push('Дэмбэрэлсайхан');
+      }
+      state.currentUserId = acc.id;
+      ensureUserBucket(acc.id);
+      fcStudyIndex = 0;
+      fcIsFlipped = false;
+      fcUnknownIndex = 0;
+      fcUnknownFlipped = false;
+      saveState();
+      closeLoginModal();
+      renderAll();
+      showToast('Дэмбэрэлсайхан эрхээр нэвтэрлээ!', 'success');
+    }
+
+    function renderUserHeaderUI() {
+      const user = getCurrentUser();
+      const unknownCount = getAllUnknownCards().length;
+
+      const sideName = document.getElementById('sidebar-user-name');
+      const sideRole = document.getElementById('sidebar-user-role');
+      const topName = document.getElementById('topbar-user-name');
+      const topBadge = document.getElementById('topbar-user-badge');
+      const logoutBtn = document.getElementById('topbar-logout-btn');
+      const sideBadge = document.getElementById('sidebar-unknown-badge');
+      const submodeUnknownCount = document.getElementById('submode-unknown-count');
+      const ownerSubtitle = document.getElementById('flashcard-owner-subtitle');
+
+      if (sideBadge) sideBadge.textContent = unknownCount;
+      if (submodeUnknownCount) submodeUnknownCount.textContent = unknownCount;
+
+      if (user) {
+        if (sideName) sideName.textContent = user.name;
+        if (sideRole) sideRole.textContent = `${user.role} • Нууц үг: ${user.password}`;
+        if (topName) topName.textContent = user.name;
+        if (topBadge) topBadge.textContent = user.role;
+        if (logoutBtn) logoutBtn.classList.remove('hidden');
+        if (ownerSubtitle) {
+          ownerSubtitle.textContent = `${user.name} (${user.role})-ийн хувийн багц болон мэдэхгүй үгсийн сан тусдаа хадгалагдаж байна.`;
+        }
+      } else {
+        if (sideName) sideName.textContent = 'Нэвтрээгүй (Ерөнхий)';
+        if (sideRole) sideRole.textContent = 'Хувийн эрхээр нэвтрэх';
+        if (topName) topName.textContent = 'Ерөнхий хэрэглэгч';
+        if (topBadge) topBadge.textContent = 'Нэвтрээгүй';
+        if (logoutBtn) logoutBtn.classList.add('hidden');
+        if (ownerSubtitle) {
+          ownerSubtitle.textContent = 'Дэмбэрэлсайхан эсвэл өөрийн нэрээр нэвтэрч хувийн Flashcard болон мэдэхгүй үгсээ хадгалаарай.';
+        }
+      }
+    }
+
+    function openLoginModal() {
+      const select = document.getElementById('login-account-select');
+      const currentUser = getCurrentUser();
+
+      select.innerHTML = state.accounts.map((acc) => `
+        <option value="${escapeHTML(acc.id)}" ${currentUser && currentUser.id === acc.id ? 'selected' : ''}>
+          ${escapeHTML(acc.name)} (${escapeHTML(acc.role)})
+        </option>
+      `).join('');
+
+      document.getElementById('login-password-input').value = '';
+      document.getElementById('new-assigned-pass-input').value = '';
+      document.getElementById('login-error-msg').classList.add('hidden');
+      document.getElementById('password-search-input').value = '';
+      renderPasswordDirectory();
+
+      const modal = document.getElementById('login-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeLoginModal() {
+      const modal = document.getElementById('login-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function onLoginAccountChange() {
+      document.getElementById('login-error-msg').classList.add('hidden');
+    }
+
+    function selectAccountFromDirectory(accountId) {
+      const acc = state.accounts.find((a) => a.id === accountId);
+      if (!acc) return;
+      document.getElementById('login-account-select').value = acc.id;
+      document.getElementById('login-password-input').value = acc.password;
+      document.getElementById('login-error-msg').classList.add('hidden');
+      showToast(`${acc.name}-ийн нууц үг бөглөгдлөө (${acc.password}).`, 'info');
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const accountId = document.getElementById('login-account-select').value;
+      const enteredPass = document.getElementById('login-password-input').value.trim();
+      const acc = state.accounts.find((a) => a.id === accountId);
+
+      if (!acc) return;
+
+      if (enteredPass !== acc.password) {
+        document.getElementById('login-error-msg').classList.remove('hidden');
+        showToast('Нууц үг буруу байна!', 'error');
+        return;
+      }
+
+      state.currentUserId = acc.id;
+      ensureUserBucket(acc.id);
+      fcStudyIndex = 0;
+      fcIsFlipped = false;
+      fcUnknownIndex = 0;
+      fcUnknownFlipped = false;
+      saveState();
+      closeLoginModal();
+      renderAll();
+      showToast(`Тавтай морил, ${acc.name} (${acc.role})!`, 'success');
+    }
+
+    function logoutAccount() {
+      state.currentUserId = null;
+      fcStudyIndex = 0;
+      fcIsFlipped = false;
+      fcUnknownIndex = 0;
+      fcUnknownFlipped = false;
+      saveState();
+      renderAll();
+      showToast('Аккаунтаас гарлаа.', 'info');
+    }
+
+    function updateAccountPassword() {
+      const accountId = document.getElementById('login-account-select').value;
+      const newPass = document.getElementById('new-assigned-pass-input').value.trim();
+      if (!newPass || newPass.length < 3) {
+        showToast('Шинэ нууц үг дор хаяж 3 тэмдэгттэй байх ёстой.', 'error');
+        return;
+      }
+      const acc = state.accounts.find((a) => a.id === accountId);
+      if (!acc) return;
+      acc.password = newPass;
+      document.getElementById('login-password-input').value = newPass;
+      document.getElementById('new-assigned-pass-input').value = '';
+      saveState();
+      renderPasswordDirectory();
+      renderUserHeaderUI();
+      showToast(`${acc.name}-ийн нууц үг "${newPass}" болж шинэчлэгдлээ!`, 'success');
+    }
+
+    function renderPasswordDirectory() {
+      const query = (document.getElementById('password-search-input')?.value || '').trim().toLowerCase();
+      const container = document.getElementById('password-directory-list');
+      if (!container) return;
+
+      const filtered = state.accounts.filter((a) =>
+        a.name.toLowerCase().includes(query) ||
+        a.role.toLowerCase().includes(query) ||
+        a.password.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="py-6 text-center text-slate-400">Хайлтад тохирох хүн олдсонгүй.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((acc) => {
+        const isTeacher = acc.id === 'teacher';
+        const isDemberel = acc.name === 'Дэмбэрэлсайхан';
+        return `
+          <div onclick="selectAccountFromDirectory('${escapeHTML(acc.id)}')" class="cursor-pointer py-2 px-2.5 flex items-center justify-between gap-2 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40 rounded-lg transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isTeacher ? 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400' : isDemberel ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400' : 'bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-300'}">${escapeHTML(acc.role)}</span>
+              <span class="font-semibold text-slate-800 dark:text-slate-200 truncate">${escapeHTML(acc.name)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <code class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-bold text-indigo-600 dark:text-indigo-400">${escapeHTML(acc.password)}</code>
+              <span class="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold">Сонгох</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // THEME, NAVIGATION & TOASTS
+    // =========================================================
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const label = document.getElementById('theme-label');
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        if (label) label.textContent = 'Гэгээлэг горим';
+      } else {
+        html.classList.remove('dark');
+        if (label) label.textContent = 'Харанхуй горим';
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(state.theme);
+      saveState();
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+
+      document.querySelectorAll('.view-section').forEach((sec) => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.nav === tabName;
+        if (isActive) {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 transition-all';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-200 transition-all';
+        }
+      });
+
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'it-hub') renderItHub();
+      lucide.createIcons();
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('modal-title').textContent = 'Жишээ өгөгдөл сэргээх';
+      document.getElementById('modal-desc').textContent = 'Одоогийн өгөгдөл шинэчлэгдэж, 42 карт болон Дэмбэрэлсайхан багтсан анхны өгөгдөл сэргээгдэнэ.';
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      confirmBtn.onclick = () => {
+        const currentTheme = state.theme;
+        state = getDefaultState();
+        state.theme = currentTheme;
+        saveState();
+        resetPomodoro();
+        renderAll();
+        closeConfirmModal();
+        showToast('Жишээ өгөгдөл амжилттай сэргээгдлээ!', 'success');
+      };
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================
+    // 1. DASHBOARD RENDERING
+    // =========================================================
+    function renderDashboard() {
+      const pendingTasks = state.tasks.filter((t) => !t.completed);
+      const decks = getUserDecks();
+      const totalCards = decks.reduce((acc, d) => acc + d.cards.length, 0);
+      const unknownCount = getAllUnknownCards().length;
+
+      const urgentEl = document.getElementById('stat-urgent-tasks');
+      const studentsEl = document.getElementById('stat-students');
+      if (urgentEl) urgentEl.textContent = pendingTasks.length;
+      if (studentsEl) studentsEl.textContent = state.students.length;
+      document.getElementById('stat-decks').textContent = decks.length;
+      document.getElementById('stat-total-cards').textContent = `(${totalCards} карт)`;
+      document.getElementById('stat-unknown-words').textContent = unknownCount;
+      const pomoCountEl = document.getElementById('pomo-session-count');
+      if (pomoCountEl) pomoCountEl.textContent = state.pomodoroSessions || 0;
+
+      const container = document.getElementById('dashboard-upcoming-tasks');
+      if (!container) return;
+      const sorted = [...pendingTasks].sort((a, b) => new Date(a.due) - new Date(b.due)).slice(0, 3);
+
+      if (sorted.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-sm text-slate-500 dark:text-slate-400">
+            Баяр хүргэе! Одоогоор хүлээгдэж буй даалгавар алга.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = sorted.map((task) => {
+        const urgency = getTaskUrgencyInfo(task.due, task.completed);
+        return `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${escapeHTML(task.subject)}</span>
+                <span class="text-[11px] font-medium text-slate-400">${escapeHTML(task.priority)}</span>
+              </div>
+              <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHTML(task.title)}</p>
+            </div>
+            <span class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg ${urgency.badgeClass}">
+              ${urgency.label}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // 2. PLANNER & POMODORO LOGIC
+    // =========================================================
+    function getTaskUrgencyInfo(dueStr, completed) {
+      if (completed) {
+        return { label: 'Дууссан', badgeClass: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400' };
+      }
+      const diffMs = new Date(dueStr).getTime() - Date.now();
+      const diffHours = diffMs / (3600 * 1000);
+      if (diffHours <= 0) {
+        return { label: 'Хугацаа хэтэрсэн', badgeClass: 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-400' };
+      }
+      if (diffHours < 24) {
+        return { label: `${Math.max(1, Math.round(diffHours))} цаг үлдсэн`, badgeClass: 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-400' };
+      }
+      const diffDays = Math.ceil(diffHours / 24);
+      if (diffDays <= 3) {
+        return { label: `${diffDays} хоног үлдсэн`, badgeClass: 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400' };
+      }
+      return { label: `${diffDays} хоног үлдсэн`, badgeClass: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400' };
+    }
+
+    function handleAddTask(e) {
+      e.preventDefault();
+      const subject = document.getElementById('task-subject').value.trim();
+      const priority = document.getElementById('task-priority').value;
+      const title = document.getElementById('task-title').value.trim();
+      const due = document.getElementById('task-due').value;
+      if (!subject || !title || !due) return;
+
+      state.tasks.unshift({
+        id: 'task_' + Date.now(),
+        subject,
+        title,
+        priority,
+        due,
+        completed: false
+      });
+      saveState();
+      e.target.reset();
+      initDefaultDueInput();
+      renderTasks();
+      renderDashboard();
+      showToast('Даалгавар нэмэгдлээ!', 'success');
+    }
+
+    function setTaskFilter(filter) {
+      taskFilter = filter;
+      document.querySelectorAll('.task-filter-btn').forEach((btn) => {
+        if (btn.dataset.taskFilter === filter) {
+          btn.className = 'task-filter-btn px-3 py-1.5 rounded-lg bg-indigo-600 text-white';
+        } else {
+          btn.className = 'task-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+        }
+      });
+      renderTasks();
+    }
+
+    function toggleTaskComplete(taskId) {
+      const task = state.tasks.find((t) => t.id === taskId);
+      if (!task) return;
+      task.completed = !task.completed;
+      saveState();
+      renderTasks();
+      renderDashboard();
+    }
+
+    function deleteTask(taskId) {
+      state.tasks = state.tasks.filter((t) => t.id !== taskId);
+      saveState();
+      renderTasks();
+      renderDashboard();
+      showToast('Даалгавар устгагдлаа.', 'info');
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('tasks-list-container');
+      if (!container) return;
+
+      const filtered = state.tasks.filter((t) => {
+        if (taskFilter === 'active') return !t.completed;
+        if (taskFilter === 'completed') return t.completed;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Энэ шүүлтүүрт тохирох даалгавар алга.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((task) => {
+        const urgency = getTaskUrgencyInfo(task.due, task.completed);
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 flex items-start justify-between gap-3">
+            <label class="flex items-start gap-3 cursor-pointer min-w-0">
+              <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTaskComplete('${task.id}')" class="mt-1 w-4 h-4 rounded-sm text-indigo-600 focus:ring-indigo-500" />
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${escapeHTML(task.subject)}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${urgency.badgeClass}">${urgency.label}</span>
+                </div>
+                <p class="text-sm font-semibold mt-1 ${task.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${escapeHTML(task.title)}</p>
+              </div>
+            </label>
+            <button type="button" onclick="deleteTask('${task.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 transition shrink-0">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function setPomodoroMode(mode) {
+      if (pomoState.intervalId) {
+        clearInterval(pomoState.intervalId);
+        pomoState.intervalId = null;
+      }
+      pomoState.isRunning = false;
+      pomoState.mode = mode;
+      pomoState.totalSeconds = mode === 'focus' ? 25 * 60 : 5 * 60;
+      pomoState.remainingSeconds = pomoState.totalSeconds;
+      updatePomodoroUI();
+    }
+
+    function togglePomodoro() {
+      if (pomoState.isRunning) {
+        clearInterval(pomoState.intervalId);
+        pomoState.intervalId = null;
+        pomoState.isRunning = false;
+        updatePomodoroUI();
+        return;
+      }
+
+      pomoState.isRunning = true;
+      updatePomodoroUI();
+      pomoState.intervalId = setInterval(() => {
+        if (pomoState.remainingSeconds > 0) {
+          pomoState.remainingSeconds--;
+          updatePomodoroUI();
+        } else {
+          clearInterval(pomoState.intervalId);
+          pomoState.intervalId = null;
+          pomoState.isRunning = false;
+          if (pomoState.mode === 'focus') {
+            state.pomodoroSessions = (state.pomodoroSessions || 0) + 1;
+            saveState();
+            showToast('25 минутын төвлөрөлт дууслаа! 5 минут амраарай.', 'success');
+            setPomodoroMode('break');
+          } else {
+            showToast('Амралтын цаг дууслаа! Дахин төвлөрцгөөе.', 'info');
+            setPomodoroMode('focus');
+          }
+          renderDashboard();
+        }
+      }, 1000);
+    }
+
+    function resetPomodoro() {
+      if (pomoState.intervalId) {
+        clearInterval(pomoState.intervalId);
+        pomoState.intervalId = null;
+      }
+      pomoState.isRunning = false;
+      pomoState.remainingSeconds = pomoState.totalSeconds;
+      updatePomodoroUI();
+    }
+
+    function updatePomodoroUI() {
+      const mins = Math.floor(pomoState.remainingSeconds / 60);
+      const secs = pomoState.remainingSeconds % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      const miniDisp = document.getElementById('mini-pomo-display');
+      const mainDisp = document.getElementById('main-pomo-display');
+      const miniBadge = document.getElementById('mini-pomo-mode-badge');
+      const mainStatus = document.getElementById('main-pomo-status');
+      const focusBtn = document.getElementById('pomo-mode-focus');
+      const breakBtn = document.getElementById('pomo-mode-break');
+      const miniToggle = document.getElementById('mini-pomo-toggle-btn');
+      const mainToggle = document.getElementById('main-pomo-toggle-btn');
+      const countEl = document.getElementById('pomo-session-count');
+
+      if (miniDisp) miniDisp.textContent = formatted;
+      if (mainDisp) mainDisp.textContent = formatted;
+      if (countEl) countEl.textContent = state.pomodoroSessions || 0;
+
+      const isFocus = pomoState.mode === 'focus';
+      if (miniBadge) miniBadge.textContent = isFocus ? 'Төвлөрөх' : 'Амрах';
+      if (mainStatus) {
+        mainStatus.textContent = isFocus
+          ? (pomoState.isRunning ? 'Төвлөрч байна...' : 'Хичээлдээ төвлөрөх цаг')
+          : (pomoState.isRunning ? 'Амарч байна...' : '5 минутын амралтын горим');
+      }
+
+      if (focusBtn && breakBtn) {
+        focusBtn.className = isFocus
+          ? 'py-2 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-2xs'
+          : 'py-2 rounded-lg text-slate-600 dark:text-slate-400';
+        breakBtn.className = !isFocus
+          ? 'py-2 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-2xs'
+          : 'py-2 rounded-lg text-slate-600 dark:text-slate-400';
+      }
+
+      const btnLabel = pomoState.isRunning ? 'Түр зогсоох' : 'Эхлэх';
+      const iconName = pomoState.isRunning ? 'pause' : 'play';
+      const btnHtml = `<i data-lucide="${iconName}" class="w-4 h-4"></i><span>${btnLabel}</span>`;
+      if (miniToggle) miniToggle.innerHTML = btnHtml;
+      if (mainToggle) mainToggle.innerHTML = btnHtml;
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // 3. TEACHER'S RANDOM PICKER & TEAM GENERATOR
+    // =========================================================
+    function loadClassRoster() {
+      state.students = [...CLASS_STUDENTS];
+      state.pickedStudents = [];
+      saveState();
+      document.getElementById('picked-student-display').textContent = '—';
+      renderTeacherRoster();
+      renderDashboard();
+      showToast(`Ангийн ${CLASS_STUDENTS.length} сурагчийн жагсаалт ачаалагдлаа!`, 'success');
+    }
+
+    function renderTeacherRoster() {
+      const textarea = document.getElementById('student-roster-input');
+      textarea.value = state.students.join('\n');
+      updateRosterStats();
+    }
+
+    function saveStudentRoster() {
+      const raw = document.getElementById('student-roster-input').value;
+      state.students = raw
+        .split('\n')
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+      saveState();
+      updateRosterStats();
+      renderDashboard();
+    }
+
+    function updateRosterStats() {
+      const exclude = document.getElementById('exclude-picked-checkbox').checked;
+      const available = exclude
+        ? state.students.filter((s) => !state.pickedStudents.includes(s))
+        : state.students;
+
+      document.getElementById('remaining-students-count').textContent = `${available.length} / ${state.students.length}`;
+
+      const historyWrapper = document.getElementById('picked-history-wrapper');
+      const historyBadges = document.getElementById('picked-history-badges');
+      if (state.pickedStudents.length > 0) {
+        historyWrapper.classList.remove('hidden');
+        historyBadges.innerHTML = state.pickedStudents
+          .map((name) => `<span class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 line-through">${escapeHTML(name)}</span>`)
+          .join('');
+      } else {
+        historyWrapper.classList.add('hidden');
+      }
+    }
+
+    function pickRandomStudent() {
+      if (state.students.length === 0) {
+        showToast('Эхлээд сурагчдын нэрсийг оруулна уу.', 'error');
+        return;
+      }
+
+      const exclude = document.getElementById('exclude-picked-checkbox').checked;
+      const pool = exclude
+        ? state.students.filter((s) => !state.pickedStudents.includes(s))
+        : state.students;
+
+      if (pool.length === 0) {
+        showToast('Бүх сурагч сонгогдсон байна! "Дахин эхлүүлэх" товчийг дарна уу.', 'info');
+        return;
+      }
+
+      const btn = document.getElementById('btn-pick-student');
+      const display = document.getElementById('picked-student-display');
+      btn.disabled = true;
+
+      let ticks = 0;
+      const maxTicks = 14;
+      const shuffleInterval = setInterval(() => {
+        const randPreview = pool[Math.floor(Math.random() * pool.length)];
+        display.textContent = randPreview;
+        display.classList.remove('animate-slot');
+        void display.offsetWidth;
+        display.classList.add('animate-slot');
+        ticks++;
+
+        if (ticks >= maxTicks) {
+          clearInterval(shuffleInterval);
+          const winner = pool[Math.floor(Math.random() * pool.length)];
+          display.textContent = winner;
+          if (exclude && !state.pickedStudents.includes(winner)) {
+            state.pickedStudents.push(winner);
+            saveState();
+          }
+          updateRosterStats();
+          btn.disabled = false;
+          showToast(`Сонгогдсон сурагч: ${winner}`, 'success');
+        }
+      }, 65);
+    }
+
+    function resetPickedStudents() {
+      state.pickedStudents = [];
+      saveState();
+      document.getElementById('picked-student-display').textContent = '—';
+      updateRosterStats();
+      showToast('Сонгогдсон сурагчдын жагсаалт шинэчлэгдлээ.', 'info');
+    }
+
+    function generateTeams() {
+      if (state.students.length < 2) {
+        showToast('Багт хуваахын тулд дор хаяж 2 сурагч оруулна уу.', 'error');
+        return;
+      }
+      const teamCount = parseInt(document.getElementById('team-count-select').value, 10);
+      const shuffled = [...state.students].sort(() => Math.random() - 0.5);
+      const teams = Array.from({ length: teamCount }, () => []);
+
+      shuffled.forEach((student, idx) => {
+        teams[idx % teamCount].push(student);
+      });
+
+      lastGeneratedTeams = teams;
+      document.getElementById('btn-copy-teams').classList.remove('hidden');
+
+      const grid = document.getElementById('teams-output-grid');
+      grid.innerHTML = teams.map((members, i) => `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-sm text-emerald-700 dark:text-emerald-400">Баг ${i + 1}</span>
+            <span class="text-xs text-slate-400">${members.length} гишүүн</span>
+          </div>
+          <ul class="space-y-1 text-xs text-slate-700 dark:text-slate-300">
+            ${members.map((m, mIdx) => `<li>${mIdx + 1}. ${escapeHTML(m)}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+      showToast(`${teamCount} багт амжилттай хуваагдлаа!`, 'success');
+    }
+
+    function copyTeamsToClipboard() {
+      if (!lastGeneratedTeams.length) return;
+      const text = lastGeneratedTeams
+        .map((members, i) => `Баг ${i + 1}:\n` + members.map((m, idx) => `  ${idx + 1}. ${m}`).join('\n'))
+        .join('\n\n');
+
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('Багийн хуваарилалт хуулагдлаа!', 'success');
+      } catch (e) {
+        showToast('Хуулахад алдаа гарлаа.', 'error');
+      }
+      document.body.removeChild(temp);
+    }
+
+    // =========================================================
+    // 4. ENGLISH GRAMMAR, VOCABULARY FLASHCARDS & UNKNOWN WORDS
+    // =========================================================
+    function setDeckCategoryFilter(cat) {
+      deckCategoryFilter = cat;
+      document.querySelectorAll('.cat-filter-btn').forEach((btn) => {
+        if (btn.dataset.catFilter === cat) {
+          btn.className = 'cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 transition';
+        } else {
+          btn.className = 'cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition';
+        }
+      });
+      renderFlashcardDecks();
+    }
+
+    function getFilteredDecks() {
+      const decks = getUserDecks();
+      if (deckCategoryFilter === 'all') return decks;
+      return decks.filter((d) => (d.category || 'custom') === deckCategoryFilter);
+    }
+
+    function getActiveDeck() {
+      const decks = getUserDecks();
+      if (!decks.length) return null;
+      const activeId = getUserActiveDeckId();
+      let deck = decks.find((d) => d.id === activeId);
+      if (!deck) {
+        deck = decks[0];
+        setUserActiveDeckId(deck.id);
+      }
+      return deck;
+    }
+
+    function handleCreateDeck(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-deck-title');
+      const title = input.value.trim();
+      if (!title) return;
+
+      const decks = getUserDecks();
+      const newDeck = {
+        id: 'deck_' + Date.now(),
+        title,
+        category: 'custom',
+        cards: []
+      };
+      decks.push(newDeck);
+      setUserDecks(decks);
+      setUserActiveDeckId(newDeck.id);
+      fcStudyIndex = 0;
+      fcIsFlipped = false;
+      saveState();
+      input.value = '';
+      renderFlashcardDecks();
+      renderDashboard();
+      renderUserHeaderUI();
+      setFlashcardSubMode('manage');
+      showToast(`"${title}" багц нэмэгдлээ! Одоо карт оруулна уу.`, 'success');
+    }
+
+    function selectDeck(deckId) {
+      setUserActiveDeckId(deckId);
+      fcStudyIndex = 0;
+      fcIsFlipped = false;
+      saveState();
+      renderFlashcardDecks();
+      if (currentFcSubMode !== 'study') {
+        setFlashcardSubMode('study');
+      }
+    }
+
+    function deleteActiveDeck() {
+      const deck = getActiveDeck();
+      if (!deck) return;
+      const decks = getUserDecks();
+      if (decks.length <= 1) {
+        showToast('Хамгийн багадаа 1 багц үлдэх ёстой.', 'error');
+        return;
+      }
+      const remaining = decks.filter((d) => d.id !== deck.id);
+      setUserDecks(remaining);
+      setUserActiveDeckId(remaining[0].id);
+      fcStudyIndex = 0;
+      saveState();
+      renderFlashcardDecks();
+      renderDashboard();
+      renderUserHeaderUI();
+      showToast('Багц устгагдлаа.', 'info');
+    }
+
+    function setFlashcardSubMode(subMode) {
+      currentFcSubMode = subMode;
+      document.querySelectorAll('.fc-submode-btn').forEach((btn) => {
+        if (btn.dataset.fcSubmode === subMode) {
+          btn.className = 'fc-submode-btn px-3.5 py-2 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-2xs flex items-center gap-1.5';
+        } else {
+          btn.className = 'fc-submode-btn px-3.5 py-2 rounded-lg text-slate-600 dark:text-slate-400 flex items-center gap-1.5';
+        }
+      });
+
+      document.getElementById('fc-mode-study').classList.toggle('hidden', subMode !== 'study');
+      document.getElementById('fc-mode-unknown').classList.toggle('hidden', subMode !== 'unknown');
+      document.getElementById('fc-mode-manage').classList.toggle('hidden', subMode !== 'manage');
+
+      if (subMode === 'study') renderFlashcardStudyStage();
+      if (subMode === 'unknown') renderUnknownWordsStage();
+      if (subMode === 'manage') renderFlashcardManageList();
+      lucide.createIcons();
+    }
+
+    function getCategoryLabel(cat) {
+      if (cat === 'grammar') return 'Англи хэлний дүрэм';
+      if (cat === 'vocabulary') return 'Хэрэглэгддэг үгс';
+      return 'Миний нэмсэн багц';
+    }
+
+    function renderFlashcardDecks() {
+      const bar = document.getElementById('flashcard-decks-bar');
+      const filteredDecks = getFilteredDecks();
+      const deck = getActiveDeck();
+
+      if (filteredDecks.length === 0) {
+        bar.innerHTML = `<span class="text-xs text-slate-400 py-1">Энэ ангилалд багц алга. Шинэ багц нэмж болно.</span>`;
+      } else {
+        bar.innerHTML = filteredDecks.map((d) => {
+          const isSelected = deck && d.id === deck.id;
+          return `
+            <button onclick="selectDeck('${d.id}')" class="px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 border ${isSelected ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-indigo-400'}">
+              <span>${escapeHTML(d.title)}</span>
+              <span class="text-xs px-1.5 py-0.5 rounded-md ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${d.cards.length}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (!deck) return;
+
+      document.getElementById('active-deck-category-badge').textContent = getCategoryLabel(deck.category);
+      document.getElementById('active-deck-title').textContent = deck.title;
+      const masteredCount = deck.cards.filter((c) => c.mastered).length;
+      const pct = deck.cards.length ? Math.round((masteredCount / deck.cards.length) * 100) : 0;
+      document.getElementById('deck-mastery-bar').style.width = `${pct}%`;
+      document.getElementById('deck-mastery-text').textContent = `${masteredCount}/${deck.cards.length} цээжилсэн (${pct}%)`;
+
+      renderUserHeaderUI();
+      renderFlashcardStudyStage();
+      renderUnknownWordsStage();
+      renderFlashcardManageList();
+    }
+
+    function renderFlashcardStudyStage() {
+      const deck = getActiveDeck();
+      const stage = document.getElementById('fc-study-stage');
+      if (!deck || deck.cards.length === 0) {
+        stage.innerHTML = `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 p-10 text-center border border-dashed border-slate-200 dark:border-slate-800 space-y-3">
+            <p class="text-sm text-slate-500 dark:text-slate-400">Энэ багцад одоогоор карт алга байна.</p>
+            <button onclick="setFlashcardSubMode('manage')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Карт нэмэх</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (fcStudyIndex >= deck.cards.length) fcStudyIndex = 0;
+      if (fcStudyIndex < 0) fcStudyIndex = deck.cards.length - 1;
+
+      const card = deck.cards[fcStudyIndex];
+
+      stage.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">
+            <span>Карт ${fcStudyIndex + 1} / ${deck.cards.length}</span>
+            <span>Дарж эргүүлэх (эсвэл Space товч)</span>
+          </div>
+
+          <div onclick="flipStudyCard()" class="perspective-1000 w-full h-72 sm:h-80 cursor-pointer select-none">
+            <div id="fc-3d-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d ${fcIsFlipped ? 'rotate-y-180' : ''}">
+              <div class="backface-hidden absolute inset-0 rounded-3xl bg-white dark:bg-slate-900 border-2 border-slate-200/80 dark:border-slate-800 shadow-sm p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+                <span class="absolute top-5 left-6 text-xs font-bold uppercase tracking-wider text-indigo-500">Урд тал</span>
+                <div class="absolute top-5 right-6 flex items-center gap-1.5">
+                  ${card.unknown ? '<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-400">Мэдэхгүй үгсэд бий</span>' : ''}
+                  ${card.mastered ? '<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">Мэддэг болсон</span>' : ''}
+                </div>
+                <p class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-snug">${escapeHTML(card.front)}</p>
+              </div>
+              <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+                <span class="absolute top-5 left-6 text-xs font-bold uppercase tracking-wider text-indigo-200">Хариулт / Тайлбар</span>
+                <p class="text-sm sm:text-lg font-semibold leading-relaxed whitespace-pre-line">${escapeHTML(card.back)}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div class="flex items-center gap-2">
+              <button onclick="prevStudyCard()" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Өмнөх карт">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+              </button>
+              <button onclick="nextStudyCard()" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Дараагийн карт">
+                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="saveCurrentCardAsUnknown()" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900 text-xs font-bold flex items-center gap-1.5 hover:bg-rose-100 transition">
+                <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+                <span>Мэдэхгүй / Дараа цээжлэх</span>
+              </button>
+              <button onclick="markCardMastered()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-xs">
+                <i data-lucide="check" class="w-4 h-4"></i>
+                <span>Мэддэг болсон</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function flipStudyCard() {
+      fcIsFlipped = !fcIsFlipped;
+      const inner = document.getElementById('fc-3d-inner');
+      if (inner) inner.classList.toggle('rotate-y-180', fcIsFlipped);
+    }
+
+    function nextStudyCard() {
+      const deck = getActiveDeck();
+      if (!deck || !deck.cards.length) return;
+      fcIsFlipped = false;
+      fcStudyIndex = (fcStudyIndex + 1) % deck.cards.length;
+      renderFlashcardStudyStage();
+    }
+
+    function prevStudyCard() {
+      const deck = getActiveDeck();
+      if (!deck || !deck.cards.length) return;
+      fcIsFlipped = false;
+      fcStudyIndex = (fcStudyIndex - 1 + deck.cards.length) % deck.cards.length;
+      renderFlashcardStudyStage();
+    }
+
+    function saveCurrentCardAsUnknown() {
+      const deck = getActiveDeck();
+      if (!deck || !deck.cards.length) return;
+      const card = deck.cards[fcStudyIndex];
+      card.unknown = true;
+      card.mastered = false;
+      saveState();
+      renderFlashcardDecks();
+      renderDashboard();
+      showToast(`"${card.front}" — Мэдэхгүй үгсэд хадгалагдлаа!`, 'info');
+      nextStudyCard();
+    }
+
+    function markCardMastered() {
+      const deck = getActiveDeck();
+      if (!deck || !deck.cards.length) return;
+      const card = deck.cards[fcStudyIndex];
+      card.mastered = true;
+      card.unknown = false;
+      saveState();
+      renderFlashcardDecks();
+      renderDashboard();
+      nextStudyCard();
+    }
+
+    function renderUnknownWordsStage() {
+      const stage = document.getElementById('fc-unknown-stage');
+      if (!stage) return;
+      const unknownCards = getAllUnknownCards();
+
+      if (unknownCards.length === 0) {
+        stage.innerHTML = `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 p-10 text-center border border-dashed border-slate-200 dark:border-slate-800 space-y-2">
+            <p class="text-base font-bold text-slate-900 dark:text-white">Мэдэхгүй үгсийн жагсаалт хоосон байна!</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Карт давтах үедээ цээжилж амжаагүй эсвэл мэдэхгүй үг/дүрмээ "Мэдэхгүй / Дараа цээжлэх" товчоор энд хадгалаарай.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (fcUnknownIndex >= unknownCards.length) fcUnknownIndex = 0;
+      if (fcUnknownIndex < 0) fcUnknownIndex = unknownCards.length - 1;
+      const current = unknownCards[fcUnknownIndex];
+
+      stage.innerHTML = `
+        <div class="space-y-5">
+          <div class="rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/60 p-4 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm font-bold text-rose-800 dark:text-rose-200">
+              Дахин цээжлэх мэдэхгүй үг/дүрэм: ${unknownCards.length} ширхэг
+            </div>
+            <span class="text-xs text-rose-600 dark:text-rose-400 font-medium">Карт ${fcUnknownIndex + 1} / ${unknownCards.length}</span>
+          </div>
+
+          <div onclick="flipUnknownCard()" class="perspective-1000 w-full h-72 cursor-pointer select-none">
+            <div id="fc-unknown-3d-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d ${fcUnknownFlipped ? 'rotate-y-180' : ''}">
+              <div class="backface-hidden absolute inset-0 rounded-3xl bg-white dark:bg-slate-900 border-2 border-rose-200 dark:border-rose-900/70 shadow-sm p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+                <span class="absolute top-5 left-6 text-xs font-bold text-rose-500">${escapeHTML(current.deckTitle)}</span>
+                <span class="absolute top-5 right-6 text-xs text-slate-400">Дарж хариултыг харах</span>
+                <p class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">${escapeHTML(current.front)}</p>
+              </div>
+              <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-3xl bg-gradient-to-br from-rose-600 to-indigo-600 text-white shadow-md p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+                <span class="absolute top-5 left-6 text-xs font-bold uppercase tracking-wider text-rose-100">Тайлбар & Орчуулга</span>
+                <p class="text-sm sm:text-lg font-semibold leading-relaxed whitespace-pre-line">${escapeHTML(current.back)}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button onclick="prevUnknownCard()" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+              </button>
+              <button onclick="nextUnknownCard()" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+              </button>
+            </div>
+            <button onclick="removeCardFromUnknown('${escapeHTML(current.deckId)}', '${escapeHTML(current.id)}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+              <span>Цээжилсэн — Жагсаалтаас хасах</span>
+            </button>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1">Хадгалсан бүх мэдэхгүй үгс</h4>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${unknownCards.map((item, idx) => `
+                <div class="py-2.5 px-2 flex items-center justify-between gap-3 text-xs">
+                  <div class="min-w-0 cursor-pointer" onclick="fcUnknownIndex=${idx}; fcUnknownFlipped=false; renderUnknownWordsStage();">
+                    <span class="font-bold text-slate-900 dark:text-white">${escapeHTML(item.front)}</span>
+                    <span class="text-slate-500 dark:text-slate-400 ml-2">— ${escapeHTML(item.back.split('\n')[0])}</span>
+                  </div>
+                  <button onclick="removeCardFromUnknown('${escapeHTML(item.deckId)}', '${escapeHTML(item.id)}')" class="text-rose-600 dark:text-rose-400 hover:underline font-semibold shrink-0">Хасах</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function flipUnknownCard() {
+      fcUnknownFlipped = !fcUnknownFlipped;
+      const inner = document.getElementById('fc-unknown-3d-inner');
+      if (inner) inner.classList.toggle('rotate-y-180', fcUnknownFlipped);
+    }
+
+    function nextUnknownCard() {
+      const list = getAllUnknownCards();
+      if (!list.length) return;
+      fcUnknownFlipped = false;
+      fcUnknownIndex = (fcUnknownIndex + 1) % list.length;
+      renderUnknownWordsStage();
+    }
+
+    function prevUnknownCard() {
+      const list = getAllUnknownCards();
+      if (!list.length) return;
+      fcUnknownFlipped = false;
+      fcUnknownIndex = (fcUnknownIndex - 1 + list.length) % list.length;
+      renderUnknownWordsStage();
+    }
+
+    function removeCardFromUnknown(deckId, cardId) {
+      const decks = getUserDecks();
+      const deck = decks.find((d) => d.id === deckId);
+      if (!deck) return;
+      const card = deck.cards.find((c) => c.id === cardId);
+      if (!card) return;
+      card.unknown = false;
+      card.mastered = true;
+      fcUnknownFlipped = false;
+      saveState();
+      renderFlashcardDecks();
+      renderDashboard();
+      showToast(`"${card.front}" цээжилсэн гэж тэмдэглэгдлээ!`, 'success');
+    }
+
+    function handleAddFlashcard(e) {
+      e.preventDefault();
+      const deck = getActiveDeck();
+      if (!deck) return;
+      const front = document.getElementById('fc-front-input').value.trim();
+      const back = document.getElementById('fc-back-input').value.trim();
+      if (!front || !back) return;
+
+      deck.cards.push({
+        id: 'card_' + Date.now(),
+        front,
+        back,
+        mastered: false,
+        unknown: false
+      });
+      saveState();
+      e.target.reset();
+      renderFlashcardDecks();
+      renderDashboard();
+      showToast('Шинэ карт нэмэгдлээ!', 'success');
+    }
+
+    function toggleCardUnknownFlag(cardId) {
+      const deck = getActiveDeck();
+      if (!deck) return;
+      const card = deck.cards.find((c) => c.id === cardId);
+      if (!card) return;
+      card.unknown = !card.unknown;
+      if (card.unknown) card.mastered = false;
+      saveState();
+      renderFlashcardDecks();
+      renderDashboard();
+      showToast(card.unknown ? 'Мэдэхгүй үгсэд нэмэгдлээ.' : 'Мэдэхгүй үгсээс хасагдлаа.', 'info');
+    }
+
+    function deleteFlashcard(cardId) {
+      const deck = getActiveDeck();
+      if (!deck) return;
+      deck.cards = deck.cards.filter((c) => c.id !== cardId);
+      saveState();
+      renderFlashcardDecks();
+      renderDashboard();
+    }
+
+    function renderFlashcardManageList() {
+      const deck = getActiveDeck();
+      const list = document.getElementById('fc-cards-list');
+      if (!deck || deck.cards.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-10 text-sm text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
+            Энэ багцад карт алга. Зүүн талын хэсгээс карт нэмнэ үү.
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = deck.cards.map((c, i) => `
+        <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">#${i + 1} • ${escapeHTML(c.front)}</span>
+              ${c.unknown ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400">Мэдэхгүй</span>' : ''}
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 whitespace-pre-line">${escapeHTML(c.back)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleCardUnknownFlag('${c.id}')" title="Мэдэхгүй үгсэд нэмэх/хасах" class="p-1.5 rounded-lg ${c.unknown ? 'text-rose-600 bg-rose-50 dark:bg-rose-950/60' : 'text-slate-400 hover:text-rose-600'} transition">
+              <i data-lucide="bookmark-x" class="w-4 h-4"></i>
+            </button>
+            <button onclick="deleteFlashcard('${c.id}')" title="Устгах" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 transition">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // 5. ENGLISH GRAMMAR VIDEOS RENDERING
+    // =========================================================
+    function renderGrammarVideos() {
+      const grid = document.getElementById('grammar-videos-grid');
+      if (!grid) return;
+
+      grid.innerHTML = GRAMMAR_VIDEOS.map((vid) => `
+        <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-2xs flex flex-col justify-between">
+          <div>
+            <div class="aspect-video w-full bg-slate-900">
+              <iframe
+                src="https://www.youtube.com/embed/${escapeHTML(vid.youtubeId)}"
+                title="${escapeHTML(vid.title)}"
+                class="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+                loading="lazy"
+              ></iframe>
+            </div>
+            <div class="p-5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">${escapeHTML(vid.level)}</span>
+                <span class="text-slate-400 font-medium">${escapeHTML(vid.channel)} • ${escapeHTML(vid.duration)}</span>
+              </div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white leading-snug">${escapeHTML(vid.title)}</h3>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">${escapeHTML(vid.desc)}</p>
+            </div>
+          </div>
+          <div class="px-5 pb-4 pt-1 flex items-center justify-between border-t border-slate-100 dark:border-slate-800/80">
+            <span class="text-[11px] text-slate-400">YouTube дээр нээж үзэх:</span>
+            <a href="${escapeHTML(vid.watchUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1">
+              <span>YouTube линк</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // 6. IT KNOWLEDGE, PHISHING GAME, CAREERS & IT VIDEOS
+    // =========================================================
+    function renderItHub() {
+      renderAiPromptTester();
+      renderPhishingGame();
+      renderItCareers();
+      renderItVideos();
+      lucide.createIcons();
+    }
+
+    function selectAiPromptScenario(key) {
+      if (!AI_PROMPT_SCENARIOS[key]) return;
+      currentAiScenario = key;
+      document.querySelectorAll('.ai-scenario-btn').forEach((btn) => {
+        if (btn.dataset.aiScenario === key) {
+          btn.className = 'ai-scenario-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
+        } else {
+          btn.className = 'ai-scenario-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
+        }
+      });
+      renderAiPromptTester();
+    }
+
+    function renderAiPromptTester() {
+      const box = document.getElementById('ai-prompt-tester-box');
+      if (!box) return;
+      const item = AI_PROMPT_SCENARIOS[currentAiScenario] || AI_PROMPT_SCENARIOS.grammar;
+
+      box.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-rose-50/50 dark:bg-rose-950/25 border border-rose-200/70 dark:border-rose-900/50 space-y-1.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400 block">Сул асуулт</span>
+            <p class="text-xs text-slate-700 dark:text-slate-300 font-mono leading-relaxed">"${escapeHTML(item.weak)}"</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-900/50 space-y-1.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block">Ухаалаг Prompt</span>
+            <p class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed">"${escapeHTML(item.strong)}"</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 px-3.5 py-2.5 rounded-xl">
+          <strong class="text-indigo-600 dark:text-indigo-400">Яагаад илүү сайн бэ?</strong> ${escapeHTML(item.tip)}
+        </p>
+      `;
+    }
+
+    function renderPhishingGame() {
+      const box = document.getElementById('phishing-game-box');
+      const scoreEl = document.getElementById('phishing-score-text');
+      if (!box) return;
+
+      const totalAnswered = Object.keys(phishingAnswered).length;
+      const correctCount = Object.values(phishingAnswered).filter((v) => v.correct).length;
+      if (scoreEl) scoreEl.textContent = `${correctCount} / ${PHISHING_SCENARIOS.length} зөв (${totalAnswered} хариулсан)`;
+
+      if (phishingIndex < 0) phishingIndex = 0;
+      if (phishingIndex >= PHISHING_SCENARIOS.length) phishingIndex = PHISHING_SCENARIOS.length - 1;
+
+      const sc = PHISHING_SCENARIOS[phishingIndex];
+      const existingResult = phishingAnswered[sc.id];
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+            <i data-lucide="gamepad-2" class="w-4 h-4 text-rose-500"></i>
+            <span>Phishing Таних Сорил (${phishingIndex + 1} / ${PHISHING_SCENARIOS.length})</span>
+          </span>
+          <div class="flex items-center gap-1">
+            ${PHISHING_SCENARIOS.map((item, idx) => {
+              const ans = phishingAnswered[item.id];
+              const dotColor = ans
+                ? (ans.correct ? 'bg-emerald-500' : 'bg-rose-500')
+                : (idx === phishingIndex ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-600');
+              return `<button type="button" onclick="phishingIndex=${idx}; renderPhishingGame();" class="w-6 h-6 rounded-full text-[11px] font-bold text-white ${dotColor} transition">${idx + 1}</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-4 space-y-2">
+          <div class="text-[11px] text-slate-400 font-mono break-all">
+            Илгээгч: <strong class="text-slate-700 dark:text-slate-200">${escapeHTML(sc.sender)}</strong>
+          </div>
+          <div class="text-sm font-bold text-slate-900 dark:text-white">${escapeHTML(sc.subject)}</div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHTML(sc.preview)}</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" onclick="answerPhishing('${sc.id}', true)" class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition">
+            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+            <span>Аюултай (Phishing)</span>
+          </button>
+          <button type="button" onclick="answerPhishing('${sc.id}', false)" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Аюулгүй</span>
+          </button>
+        </div>
+
+        ${existingResult ? `
+          <div class="p-3.5 rounded-xl border ${existingResult.correct ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200'} space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold">${existingResult.correct ? 'Зөв танилаа!' : 'Анхаараарай — буруу хариулт'}</span>
+              <button type="button" onclick="nextPhishingScenario()" class="text-xs font-bold underline">Дараагийн жишээ →</button>
+            </div>
+            <p class="text-xs leading-relaxed">${escapeHTML(sc.reason)}</p>
+          </div>
+        ` : ''}
+      `;
+      lucide.createIcons();
+    }
+
+    function answerPhishing(scenarioId, userSaidPhishing) {
+      const sc = PHISHING_SCENARIOS.find((s) => s.id === scenarioId);
+      if (!sc) return;
+      const isCorrect = userSaidPhishing === sc.isPhishing;
+      phishingAnswered[scenarioId] = { correct: isCorrect };
+      renderPhishingGame();
+      if (isCorrect) {
+        showToast('Зөв танилаа! Кибер анхаарал сайн байна.', 'success');
+      } else {
+        showToast('Тайлбарыг уншаад дараагийн жишээг шалгаарай.', 'error');
+      }
+    }
+
+    function nextPhishingScenario() {
+      phishingIndex = (phishingIndex + 1) % PHISHING_SCENARIOS.length;
+      renderPhishingGame();
+    }
+
+    function setCareerFilter(filterKey) {
+      careerFilter = filterKey;
+      document.querySelectorAll('.career-filter-btn').forEach((btn) => {
+        if (btn.dataset.careerFilter === filterKey) {
+          btn.className = 'career-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition';
+        } else if (btn.dataset.careerFilter === 'saved') {
+          btn.className = 'career-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 transition';
+        } else {
+          btn.className = 'career-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
+        }
+      });
+      renderItCareers();
+    }
+
+    function toggleSaveCareer(careerId) {
+      if (!Array.isArray(state.savedCareers)) state.savedCareers = [];
+      const idx = state.savedCareers.indexOf(careerId);
+      if (idx >= 0) {
+        state.savedCareers.splice(idx, 1);
+        showToast('Сонирхсон мэргэжлээс хаслаа.', 'info');
+      } else {
+        state.savedCareers.push(careerId);
+        showToast('Сонирхсон мэргэжилд тэмдэглэгдлээ!', 'success');
+      }
+      saveState();
+      renderItCareers();
+    }
+
+    function renderItCareers() {
+      const grid = document.getElementById('it-careers-grid');
+      const countEl = document.getElementById('career-saved-count');
+      if (!grid) return;
+
+      const saved = Array.isArray(state.savedCareers) ? state.savedCareers : [];
+      if (countEl) countEl.textContent = saved.length;
+
+      const filtered = IT_CAREERS.filter((c) => {
+        if (careerFilter === 'all') return true;
+        if (careerFilter === 'saved') return saved.includes(c.id);
+        return c.group === careerFilter;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 xl:col-span-3 text-center py-10 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 text-sm text-slate-400">
+            Одоогоор сонирхсон гэж тэмдэглэсэн мэргэжил алга байна. Картууд дээрх "Сонирхсон мэргэжилд тэмдэглэх" товчийг дараарай.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((c) => {
+        const isSaved = saved.includes(c.id);
+        return `
+          <article class="rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border ${isSaved ? 'border-emerald-400 dark:border-emerald-600 ring-1 ring-emerald-400/30' : 'border-slate-200/80 dark:border-slate-700/80'} p-5 flex flex-col justify-between space-y-4 transition">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${escapeHTML(c.badge)}</span>
+                ${isSaved ? '<span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1"><i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i>Сонирхсон</span>' : ''}
+              </div>
+              <div>
+                <h4 class="font-extrabold text-base text-slate-900 dark:text-white">${escapeHTML(c.mnTitle)}</h4>
+                <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">${escapeHTML(c.title)}</p>
+              </div>
+              <p class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
+                <span class="font-bold text-indigo-600 dark:text-indigo-400">Яагаад сонирхолтой вэ?</span> ${escapeHTML(c.hook)}
+              </p>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <strong class="text-slate-800 dark:text-white">Юу шийддэг вэ:</strong> ${escapeHTML(c.solves)}
+              </p>
+              <div class="pt-1">
+                <span class="text-[11px] font-semibold text-slate-400 block mb-1">Эхлэх ур чадварууд:</span>
+                <p class="text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/70 dark:border-slate-700/70">${escapeHTML(c.skills)}</p>
+              </div>
+            </div>
+
+            <button type="button" onclick="toggleSaveCareer('${c.id}')" class="w-full py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition ${isSaved ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700'}">
+              <i data-lucide="heart" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
+              <span>${isSaved ? 'Сонирхсон мэргэжилд тэмдэглэгдсэн' : 'Сонирхсон мэргэжилд тэмдэглэх'}</span>
+            </button>
+          </article>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderItVideos() {
+      const grid = document.getElementById('it-videos-grid');
+      if (!grid) return;
+
+      grid.innerHTML = IT_VIDEOS.map((vid) => `
+        <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-2xs flex flex-col justify-between">
+          <div>
+            <div class="aspect-video w-full bg-slate-900">
+              <iframe
+                src="https://www.youtube.com/embed/${escapeHTML(vid.youtubeId)}"
+                title="${escapeHTML(vid.title)}"
+                class="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+                loading="lazy"
+              ></iframe>
+            </div>
+            <div class="p-5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">${escapeHTML(vid.badge)}</span>
+                <span class="text-slate-400 font-medium">${escapeHTML(vid.channel)} • ${escapeHTML(vid.duration)}</span>
+              </div>
+              <h4 class="font-bold text-base text-slate-900 dark:text-white leading-snug">${escapeHTML(vid.title)}</h4>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">${escapeHTML(vid.desc)}</p>
+            </div>
+          </div>
+          <div class="px-5 pb-4 pt-1 flex items-center justify-between border-t border-slate-100 dark:border-slate-800/80">
+            <span class="text-[11px] text-slate-400">YouTube дээр нээж үзэх:</span>
+            <a href="${escapeHTML(vid.watchUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1">
+              <span>YouTube линк</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
